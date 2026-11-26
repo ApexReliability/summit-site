@@ -134,6 +134,14 @@ section{padding-block:88px}
 .mini > div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .mini span{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
 .mini .track{height:8px}
+.feat.link{position:relative}
+.feat.link h3 a{color:inherit;text-decoration:none}
+.feat.link h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.feat.link h3 a:focus-visible{outline:none}
+.feat.link:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.feat .more{margin-top:auto;padding-top:2px;font-size:15px;font-weight:600;color:var(--fg2)}
+.feat.wide .more{margin-top:2px}
+.feat.link:hover h3{color:var(--fg2)}
 @media (max-width:980px){.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.features{grid-template-columns:minmax(0,1fr)}.feat.wide{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
 
