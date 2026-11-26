@@ -377,8 +377,11 @@ FOCUS_JS = """
       vis.forEach(function(r){if(r){if(r.top<top)top=r.top;if(r.bottom>bot)bot=r.bottom}});
       if(top===Infinity)return;
     }
-    /* near the end of the page the reading line slides down, so the last section gets its turn */
-    var half=(bot-top)/2,left=Math.max(0,se.scrollHeight-(se.scrollHeight>innerHeight*1.2?scrollY+innerHeight:bot)),f=left<half?.5+.45*(1-left/half):.5;
+    /* near the end of the page the reading line slides down, so the last section gets its turn;
+       near the top it slides up, so the first section is lit at the top even in a tall window */
+    var own=se.scrollHeight>innerHeight*1.2,half=(bot-top)/2,left=Math.max(0,se.scrollHeight-(own?scrollY+innerHeight:bot)),f=.5;
+    if(own&&scrollY<half&&scrollY<=left)f=.05+.45*(scrollY/half);
+    else if(left<half)f=.5+.45*(1-left/half);
     c=top+(bot-top)*f;
     order.forEach(function(k){units[k].blocks.forEach(function(b){
       var r=b.getBoundingClientRect();if(!r.height)return;
