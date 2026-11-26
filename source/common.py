@@ -404,6 +404,14 @@ document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click
   try{navigator.clipboard.writeText(e).then(done,sel)}catch(x){sel()}
 })});
 """
+#: Plausible (cookieless, EU-hosted), added only to the published pages so previews are not counted.
+ANALYTICS = '''<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-k0SbRQ9Yq7ojhjcNcQBTv.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>'''
+
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">'
 FAV = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FCC200'/%3E%3Cpath d='M10 48 L20 38 L27 43 L38 19 L46 31 L54 48' stroke='%23004F60' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
 
@@ -414,7 +422,7 @@ def self_fonts(prefix):
     faces = ''.join(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url({prefix}{f}) format('woff2');unicode-range:{LATIN}}}" for fam,w,f in FONT_FILES)
     return pre + f'<style>{faces}</style>'
 
-def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, fonts=None, og_image=None, mod_links=None):
+def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, fonts=None, og_image=None, mod_links=None, analytics=False):
     sw = '' if not with_switch else f'<a class="lang" href="{other_href}" hreflang="{other_lang}" lang="{other_lang}" title="{E(L["switch_title"])}">{L["switch_label"]}</a>'
     return f'''<!doctype html>
 <html lang="{L["lang"]}">
@@ -436,6 +444,7 @@ def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, 
 {f'<meta property="og:image" content="{og_image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if og_image else ''}
 {fonts if fonts is not None else FONTS}
 <style>{CSS}</style>
+{ANALYTICS if analytics else ''}
 </head>
 <body>
 {body(L, "", sw, mod_links)}

@@ -15,7 +15,7 @@ Each module's content lives in mods/m_<key>.py. mods/m_amdec.py is the reference
 import os, sys, json, importlib, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from common import CSS, MARK_H, ARR, FOCUS_JS, COPY_JS, FONTS, FAV, self_fonts, T, E
+from common import CSS, MARK_H, ARR, FOCUS_JS, COPY_JS, FONTS, FAV, ANALYTICS, self_fonts, T, E
 from content import FR as HOME_FR, EN as HOME_EN
 
 SITE = 'https://summit-reliability.fr/'
@@ -280,7 +280,7 @@ def module_css(keys):
     return ''.join(load(k).CSS for k in keys)
 
 
-def page(key, lang, preview=False):
+def page(key, lang, preview=False, analytics=False):
     M = load(key); L = getattr(M, lang.upper()); R = REG[key]
     lk = links(key, lang, preview)
     self_url = SITE + ('modules/' if lang == 'fr' else 'en/modules/') + R['slug'][lang] + '/'
@@ -308,6 +308,7 @@ def page(key, lang, preview=False):
 <link rel="icon" href="{FAV}">
 {fonts}
 <style>{CSS}{MP_CSS}{M.CSS}</style>
+{ANALYTICS if analytics and not preview else ''}
 </head>
 <body>
 {markup(key, lang, preview)}

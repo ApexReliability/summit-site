@@ -84,12 +84,12 @@ if WITH_MODULES:
         for lg in ('fr', 'en'):
             d = os.path.join(DEP, 'modules' if lg == 'fr' else 'en/modules', MP.REG[k]['slug'][lg])
             os.makedirs(d, exist_ok=True)
-            open(os.path.join(d, 'index.html'), 'w').write(MP.page(k, lg))
+            open(os.path.join(d, 'index.html'), 'w').write(MP.page(k, lg, analytics=True))
         fu, eu = SITE + 'modules/' + MP.REG[k]['slug']['fr'] + '/', SITE + 'en/modules/' + MP.REG[k]['slug']['en'] + '/'
         alt = f'<xhtml:link rel="alternate" hreflang="fr" href="{fu}"/><xhtml:link rel="alternate" hreflang="en" href="{eu}"/><xhtml:link rel="alternate" hreflang="x-default" href="{fu}"/>'
         MOD_URLS += f'<url><loc>{fu}</loc>{alt}</url>\n<url><loc>{eu}</loc>{alt}</url>\n'
-open(os.path.join(DEP,'index.html'),'w').write(site_page(FR,'en/',SITE,SITE+'en/','en', fonts=self_fonts('fonts/'), og_image=SITE+'og-fr.png', mod_links=ML['fr']))
-open(os.path.join(DEP,'en','index.html'),'w').write(site_page(EN,'../',SITE+'en/',SITE,'fr', fonts=self_fonts('../fonts/'), og_image=SITE+'og-en.png', mod_links=ML['en']))
+open(os.path.join(DEP,'index.html'),'w').write(site_page(FR,'en/',SITE,SITE+'en/','en', fonts=self_fonts('fonts/'), og_image=SITE+'og-fr.png', mod_links=ML['fr'], analytics=True))
+open(os.path.join(DEP,'en','index.html'),'w').write(site_page(EN,'../',SITE+'en/',SITE,'fr', fonts=self_fonts('../fonts/'), og_image=SITE+'og-en.png', mod_links=ML['en'], analytics=True))
 open(os.path.join(DEP,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nDisallow: /source/\n\nSitemap: {SITE}sitemap.xml\n')
 open(os.path.join(DEP,'sitemap.xml'),'w').write(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -113,6 +113,7 @@ open(os.path.join(DEP,'404.html'),'w').write(f'''<!doctype html>
 .nf p{{color:var(--fg2);margin:0 0 6px}}
 .nf .row{{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:26px}}
 .nf .row a:not(.btn){{color:var(--fg)}}</style>
+{ANALYTICS}
 </head>
 <body>
 <header class="bar"><div class="wrap top"><a class="brand" href="/" aria-label="Summit RMS">{MARK_H}<b>Summit</b><span>RMS</span></a></div></header>
