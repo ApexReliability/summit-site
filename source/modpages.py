@@ -15,7 +15,7 @@ Each module's content lives in mods/m_<key>.py. mods/m_amdec.py is the reference
 import os, sys, json, importlib, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from common import CSS, MARK_H, ARR, FOCUS_JS, COPY_JS, FONTS, FAV, ANALYTICS, self_fonts, T, E
+from common import CSS, MARK_H, ARR, FOCUS_JS, COPY_JS, MENU_JS, FONTS, FAV, ANALYTICS, menus, self_fonts, T, E
 from content import FR as HOME_FR, EN as HOME_EN
 
 SITE = 'https://summit-reliability.fr/'
@@ -208,7 +208,11 @@ def markup(key, lang, preview=False, p=''):
     i = lambda n: p + n
     hm = ' data-home' if preview else ''
     sw = f'<a class="lang" href="{lk["other"]}" data-go-lang="{other}" hreflang="{other}" lang="{other}" title="{E(H["switch_title"])}">{H["switch_label"]}</a>'
-    nav = ''.join(f'<a href="{home}#{a}"{hm}>{t(H["nav"][n])}</a>' for n, a in enumerate(['concept', 'fonctionnalites', 'offre']))
+    items = [(REG[k]['num'], REG[k]['name'][lang], H['mods_blurb'][n], mod(k), f' data-mod="{k}"' + (' aria-current="page"' if k == key else ''))
+             for n, k in enumerate(ORDER)]
+    dd, mob = menus(t, H, items, (f'{home}#fonctionnalites', hm),
+                    [(f'{home}#concept', H['nav'][0], hm), (f'{home}#offre', H['nav'][2], hm)], i)
+    nav = f'<a href="{home}#concept"{hm}>{t(H["nav"][0])}</a>{dd}<a href="{home}#offre"{hm}>{t(H["nav"][2])}</a>'
     cur = ' aria-current="page"'
     rail = ''.join(
         f'<li><a href="{mod(k)}" data-mod="{k}"{cur if k == key else ""}><b>{REG[k]["num"]:02d}</b>{t(REG[k]["short"][lang])}</a></li>'
@@ -231,7 +235,7 @@ def markup(key, lang, preview=False, p=''):
     faq = ''.join(f'<details><summary>{t(q)}</summary><p>{t(a)}</p></details>' for q, a in L['faq'])
 
     return f'''<header class="bar"><div class="wrap top"><a class="brand" href="{home}"{hm} aria-label="Summit RMS, {E(U["home"])}">{MARK_H}<b>Summit</b><span>RMS</span></a>
-<nav class="nav"><span class="links">{nav}</span><a class="btn btn-gold" href="#{i("contact")}"><span class="l">{t(H["nav_cta"])}</span><span class="s">{t(H["nav_cta_short"])}</span></a>{sw}</nav></div></header>
+<nav class="nav"><span class="links">{nav}</span><a class="btn btn-gold" href="#{i("contact")}"><span class="l">{t(H["nav_cta"])}</span><span class="s">{t(H["nav_cta_short"])}</span></a>{sw}{mob}</nav></div></header>
 <div class="hero mp m-{key}">
 <nav class="mp-rail" aria-label="{E(U["rail"])}"><div class="wrap"><ol>{rail}</ol></div></nav>
 <div class="wrap"><div class="hero-grid mp-hero focus" id="{i("top")}"><div>
@@ -312,7 +316,7 @@ def page(key, lang, preview=False, analytics=False):
 </head>
 <body>
 {markup(key, lang, preview)}
-<script>{COPY_JS}{FOCUS_JS}{RAIL_JS}{PREVIEW_JS if preview else ""}</script>
+<script>{COPY_JS}{FOCUS_JS}{MENU_JS}{RAIL_JS}{PREVIEW_JS if preview else ""}</script>
 </body>
 </html>
 '''
@@ -383,7 +387,7 @@ document.querySelectorAll('[data-pv-theme]').forEach(function(b){{b.addEventList
 document.getElementById('pv-frame').addEventListener('load',function(){{applyFrameTheme(this)}});
 press('data-pv-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 render();
-{COPY_JS}{FOCUS_JS}{PREVIEW_JS}
+{COPY_JS}{FOCUS_JS}{MENU_JS}{PREVIEW_JS}
 </script>
 '''
 

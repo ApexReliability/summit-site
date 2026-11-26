@@ -295,6 +295,11 @@ def body(L, p, switch_html, mod_links=None):
     t = lambda s: T(L, s)
     i = lambda n: p + n
     nav = ''.join(f'<a href="#{i(IDS[k])}">{t(L["nav"][k])}</a>' for k in range(3))
+    mob = ''
+    if mod_links:
+        items = [(k + 1, L['features'][k][0], L['mods_blurb'][k], mod_links[k], '') for k in range(5)]
+        dd, mob = menus(t, L, items, ('#' + i(IDS[1]), ''), [('#' + i(IDS[0]), L['nav'][0], ''), ('#' + i(IDS[2]), L['nav'][2], '')], i)
+        nav = f'<a href="#{i(IDS[0])}">{t(L["nav"][0])}</a>{dd}<a href="#{i(IDS[2])}">{t(L["nav"][2])}</a>'
     bars = ''.join(f'<div class="n">{t(n)}</div><div class="track"><i style="width:{v}%;background:{BARCOL[k]};--d:{750+k*130}ms"></i></div><div class="s" style="--to:{v};--d:{750+k*130}ms"></div>' for k,(n,v) in enumerate(L['mock_rows']))
     constats = ''.join(f'<div class="constat"><h3>{t(a)}</h3><p>{t(b)}</p></div>' for a,b in L['constats'])
     steps=[]
@@ -314,7 +319,7 @@ def body(L, p, switch_html, mod_links=None):
     trust = ''.join(f'<div>{CHECK}<span>{t(s)}</span></div>' for s in L['trust'])
     about = ''.join(f'<p>{t(s)}</p>' for s in L['a_txt'])
     return f'''<header class="bar"><div class="wrap top"><a class="brand" href="#{i("top")}" aria-label="Summit RMS">{MARK_H}<b>Summit</b><span>RMS</span></a>
-<nav class="nav"><span class="links">{nav}</span><a class="btn btn-gold" href="#{i("contact")}"><span class="l">{t(L["nav_cta"])}</span><span class="s">{t(L["nav_cta_short"])}</span></a>{switch_html}</nav></div></header>
+<nav class="nav"><span class="links">{nav}</span><a class="btn btn-gold" href="#{i("contact")}"><span class="l">{t(L["nav_cta"])}</span><span class="s">{t(L["nav_cta_short"])}</span></a>{switch_html}{mob}</nav></div></header>
 <div class="hero">{TRACE}<div class="wrap">
 <div class="hero-grid focus" id="{i("top")}"><div>
 <div class="eyebrow rv" style="--d:150ms">{t(L["hero_eyebrow"])}</div>
@@ -354,6 +359,80 @@ def body(L, p, switch_html, mod_links=None):
 </div></section>
 </main>
 <footer><div class="wrap"><span>{t(L["foot"])}</span><span>© 2026 Apex Reliability · {t(L["nocookie"])}</span></div></footer>'''
+
+CSS += r"""
+/* header menu: modules dropdown (desktop) and menu sheet (phones), driven by MENU_JS */
+.mm{position:relative;display:inline-flex}
+.mm-b{display:inline-flex;align-items:center;gap:6px;font:inherit;color:var(--on-hero-2);background:none;border:0;padding:0;cursor:pointer}
+.mm-b:hover,.mm-b[aria-expanded="true"]{color:var(--on-hero)}
+.mm-b .chev{width:12px;height:12px;transition:transform .2s ease}
+.mm-b[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.mm-p{position:absolute;top:calc(100% + 23px);left:50%;transform:translateX(-50%);width:410px;background:var(--hero);border:1px solid var(--hero-line);border-radius:14px;box-shadow:0 22px 48px rgba(0,32,40,.22);padding:8px;z-index:30;animation:mm-in .16s ease-out}
+.mm-p[hidden],.mnav-p[hidden]{display:none}
+@keyframes mm-in{from{opacity:0;margin-top:-4px}to{opacity:1;margin-top:0}}
+.mm-h{margin:8px 10px 4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-hero-2)}
+.mm-list{list-style:none;margin:0;padding:0}
+.nav .mm-list a{display:flex;gap:12px;align-items:baseline;padding:10px;border-radius:10px;text-decoration:none;color:var(--on-hero)}
+.nav .mm-list a:hover,.nav .mm-list a:focus-visible{background:var(--hero-line);outline:none}
+.nav .mm-list a{position:relative}
+.nav .mm-list a[aria-current]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:var(--gold)}
+.mm-list .n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--on-hero-2);flex:none;min-width:1.7em}
+.mm-list .t b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.mm-list .t small{display:block;font-size:13.5px;line-height:1.35;color:var(--on-hero-2);margin-top:2px}
+.nav .mm-all{display:block;margin:6px 2px 2px;padding:11px 10px 8px;border-top:1px solid var(--hero-line);font-size:14px;color:var(--on-hero-2)}
+.nav .mm-all:hover{color:var(--on-hero)}
+.mnav{display:none}
+.mnav-b{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--hero-line);border-radius:8px;background:transparent;color:var(--on-hero);cursor:pointer;padding:0}
+.mnav-b svg{width:20px;height:20px}
+.mnav-b .x,.mnav-b[aria-expanded="true"] .l{display:none}
+.mnav-b[aria-expanded="true"] .x{display:block}
+.mnav-p{position:absolute;left:0;right:0;top:100%;background:var(--hero);border-bottom:1px solid var(--hero-line);box-shadow:0 22px 36px rgba(0,32,40,.22);max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;padding:6px 0 14px;animation:mm-in .16s ease-out}
+.mnav-l{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--hero-line);list-style:none}
+.nav .mnav-l a{display:block;padding:10px;color:var(--on-hero);font-size:16px}
+.mnav .mm-h{margin-inline:10px}
+@media (max-width:860px){.mnav{display:block}}
+@media (prefers-reduced-motion: reduce){.mm-p,.mnav-p{animation:none}.mm-b .chev{transition:none}}
+"""
+
+MENU_JS = r"""
+(function(){
+  var open=null,hoverable=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function panel(b){return document.getElementById(b.getAttribute('aria-controls'))}
+  function set(b,on){b.setAttribute('aria-expanded',on?'true':'false');panel(b).hidden=!on;if(on){if(open&&open!==b)set(open,false);open=b}else if(open===b)open=null}
+  [].slice.call(document.querySelectorAll('[data-menu]')).forEach(function(b){
+    var w=b.parentNode,t=0,byHover=false;
+    b.addEventListener('click',function(e){e.stopPropagation();var on=b.getAttribute('aria-expanded')==='true';if(on&&byHover){byHover=false;return}byHover=false;set(b,!on)});
+    if(hoverable&&b.hasAttribute('data-hover')){
+      w.addEventListener('mouseenter',function(){clearTimeout(t);if(b.getAttribute('aria-expanded')!=='true'){byHover=true;set(b,true)}});
+      w.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){byHover=false;set(b,false)},200)});
+    }
+    panel(b).addEventListener('click',function(e){if(e.target.closest('a'))set(b,false)});
+  });
+  document.addEventListener('click',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('focusin',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){var b=open;set(b,false);b.focus()}});
+})();
+"""
+CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+BURGER = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="l" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="x" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></svg>'
+
+def menus(t, L, items, overview, sections, i):
+    """Header menus. items: (number, name, blurb, href, extra attributes) per module; sections: (href, label, extra
+    attributes) for the phone sheet. Returns the desktop dropdown (it replaces the Features link) and the phone menu."""
+    rows = ''.join(f'<li><a href="{h}"{x}><span class="n">{n:02d}</span><span class="t"><b>{t(a)}</b><small>{t(b)}</small></span></a></li>'
+                   for n, a, b, h, x in items)
+    ov_href, ov_x = overview
+    dd = (f'<span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="{i("mm-d")}">'
+          f'{t(L["nav"][1])}{CHEV}</button>'
+          f'<div class="mm-p" id="{i("mm-d")}" hidden><p class="mm-h">{t(L["mods_caption"])}</p><ul class="mm-list">{rows}</ul>'
+          f'<a class="mm-all" href="{ov_href}"{ov_x}>{t(L["mods_all"])} →</a></div></span>')
+    secs = ''.join(f'<li><a href="{h}"{x}>{t(a)}</a></li>' for h, a, x in sections)
+    mob = (f'<span class="mnav"><button type="button" class="mnav-b" data-menu aria-expanded="false" aria-controls="{i("mm-m")}" aria-label="{E(L["menu_label"])}">{BURGER}</button>'
+           f'<div class="mnav-p" id="{i("mm-m")}" hidden><div class="wrap"><ul class="mnav-l">{secs}</ul>'
+           f'<p class="mm-h">{t(L["mods_caption"])}</p><ul class="mm-list">{rows}</ul>'
+           f'<a class="mm-all" href="{ov_href}"{ov_x}>{t(L["mods_all"])} →</a></div></div></span>')
+    return dd, mob
+
 
 FOCUS_JS = """
 (function(){
@@ -451,7 +530,7 @@ def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, 
 </head>
 <body>
 {body(L, "", sw, mod_links)}
-<script>{COPY_JS}{FOCUS_JS}</script>
+<script>{COPY_JS}{FOCUS_JS}{MENU_JS if mod_links else ''}</script>
 </body>
 </html>
 '''
