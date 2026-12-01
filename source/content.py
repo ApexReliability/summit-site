@@ -62,7 +62,7 @@ FR = dict(
  k_eyebrow="Contact",
  k_h2="Voyons votre cas en 30 minutes",
  k_txt="Nous vous montrons Summit RMS sur un parc fictif de 112 équipements, puis nous regardons ensemble ce que donnerait un pilote chez vous.",
- nocookie="Ce site n'utilise ni cookies ni mesure d'audience", k_label="Écrivez-nous", email="info@summit-reliability.fr", copy="Copier l'adresse", copied="Adresse copiée",
+ nocookie="Pas de cookies. Mesure d'audience anonyme avec Plausible, hébergé dans l'UE", k_label="Écrivez-nous", email="info@summit-reliability.fr", copy="Copier l'adresse", copied="Adresse copiée",
  foot="Summit RMS est édité par Apex Reliability SRL, Rue Joseph Wauters 11Cb2, Marchin, Belgique · N° d'entreprise : BE 1034.883.201",
 )
 EN = dict(
@@ -128,6 +128,6 @@ EN = dict(
  k_eyebrow="Contact",
  k_h2="Let's look at your case in 30 minutes",
  k_txt="We show you Summit RMS on a fictional fleet of 112 assets, then look together at what a pilot on your site would involve.",
- nocookie="No cookies, no analytics on this site", k_label="Write to us", email="info@summit-reliability.fr", copy="Copy address", copied="Address copied",
+ nocookie="No cookies. Anonymous analytics with Plausible, hosted in the EU", k_label="Write to us", email="info@summit-reliability.fr", copy="Copy address", copied="Address copied",
  foot="Summit RMS is published by Apex Reliability SRL, Rue Joseph Wauters 11Cb2, Marchin, Belgium · Company number: BE 1034.883.201",
 )
