@@ -33,6 +33,7 @@ FR = dict(
 
   ('h2', 'combien', "Combien de codes ?"),
   ('p', "Visez cinq à dix codes par famille d'équipements : pompes, convoyeurs, compresseurs. C'est un ordre de grandeur, pas une norme. Le vrai test est que la liste tienne sur un écran de téléphone, sans défiler."),
+  ('p', "Ce nombre dépend surtout de la façon dont votre arborescence d'équipements est construite. Si l'ordre de travail s'ouvre sur la pompe entière, la liste doit couvrir la garniture, le roulement, l'accouplement et le moteur. S'il s'ouvre sur le composant, l'équipement saisi dit déjà où est la panne, et trois ou quatre codes par composant peuvent suffire. Regardez donc à quel niveau vos ordres de travail sont ouverts avant de compter les codes."),
   ('p', "Le site peut avoir 150 codes au total sans gêner personne, à condition que le technicien qui clôture sur une pompe ne voie que ceux des pompes."),
 
   ('h2', 'construire', "Construire la liste à partir de vos ordres de travail"),
@@ -123,6 +124,7 @@ EN = dict(
 
   ('h2', 'how-many', "How many codes?"),
   ('p', "Aim for five to ten codes per asset family: pumps, conveyors, compressors. This is a rule of thumb, not a standard. The real test is that the list fits on a phone screen without scrolling."),
+  ('p', "The number depends mostly on how your asset structure is built. If the work order is opened on the whole pump, the list has to cover the seal, the bearing, the coupling and the motor. If it is opened on the component, the asset recorded already says where the failure is, and three or four codes per component can be enough. So check the level at which your work orders are opened before you count codes."),
   ('p', "The site can have 150 codes in total without bothering anyone, as long as the technician closing a job on a pump only sees the pump codes."),
 
   ('h2', 'build', "Build the list from your work orders"),
