@@ -57,6 +57,7 @@ FR = dict(
   ("Que deviennent les pannes pas encore analysées ?", "Elles restent dans la file « à\u00a0analyser ». Tant qu'elles n'ont pas de mode, elles ne comptent dans le MTBF d'aucun mode, et les plans de maintenance concernés le signalent."),
   ("Qui rattache l'historique existant ?", "Nous le faisons avec vos équipes, en ateliers, pendant le pilote. Ensuite, vous traitez la file au fil des clôtures."),
  ],
+ read=[("Lire l'article : combien de codes de défaillance dans la GMAO, et lesquels", 'codes-de-defaillance-gmao')],
  cta_h2="Voyez une panne passer de l'OT à l'AMDEC",
  cta_p="En 30 minutes, nous vous montrons la revue des ordres de travail sur un parc fictif de 112 équipements, puis nous regardons ce que donnerait un pilote sur vos données.",
  mock=dict(
@@ -137,6 +138,7 @@ EN = dict(
   ("What happens to failures nobody has reviewed yet?", "They stay in the \"to review\" queue. Until they have a mode, they count towards no mode's MTBF, and the maintenance plans concerned flag them."),
   ("Who links our existing history?", "We do it with your teams, in workshops, during the pilot. After that, you work through the queue as work orders are closed."),
  ],
+ read=[("Read the article: how many failure codes in the CMMS, and which ones", 'cmms-failure-codes')],
  cta_h2="See a failure go from work order to FMECA",
  cta_p="In 30 minutes, we show you work order review on a fictional fleet of 112 assets, then look at what a pilot on your data would involve.",
  mock=dict(

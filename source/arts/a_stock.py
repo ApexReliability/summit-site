@@ -32,7 +32,7 @@ FR = dict(
   ('h2', 'etape-2', "Étape 2 : estimer le taux de consommation"),
   ('p', "Chaque pièce montée casse en moyenne une fois par MTBF du mode qui la consomme. Le taux de consommation de la référence additionne tous ses montages :"),
   ('formula', "λ = Σ quantité montée ÷ MTBF du mode"),
-  ('p', "Le MTBF se mesure sur l'historique des pannes rattachées au mode, d'où l'intérêt de [relier chaque ordre de travail à un mode de défaillance](revue). Sans historique, prenez le MTBF estimé dans l'AMDEC : c'est une hypothèse d'ingénieur, à confronter aux pannes dès qu'elles arrivent."),
+  ('p', "Le [MTBF se mesure](art:mtbf) sur l'historique des pannes rattachées au mode, d'où l'intérêt de [relier chaque ordre de travail à un mode de défaillance](revue). Sans historique, prenez le MTBF estimé dans l'AMDEC : c'est une hypothèse d'ingénieur, à confronter aux pannes dès qu'elles arrivent."),
   ('p', "Pour les quatre garnitures : λ = 4 ÷ 365 jours, soit 0,011 par jour, ou 4 pannes par an."),
 
   ('h2', 'etape-3', "Étape 3 : calculer la probabilité d'avoir la pièce"),
@@ -103,7 +103,7 @@ EN = dict(
   ('h2', 'step-2', "Step 2: estimate the usage rate"),
   ('p', "Each fitted part breaks on average once per MTBF of the mode that uses it. The part number's usage rate adds up all its fittings:"),
   ('formula', "λ = Σ quantity fitted ÷ MTBF of the mode"),
-  ('p', "The MTBF is measured on the history of failures linked to the mode, which is why [linking each work order to a failure mode](revue) matters. With no history, take the MTBF estimated in the FMECA: it is an engineering assumption, to be checked against failures as soon as they come."),
+  ('p', "The [MTBF is measured](art:mtbf) on the history of failures linked to the mode, which is why [linking each work order to a failure mode](revue) matters. With no history, take the MTBF estimated in the FMECA: it is an engineering assumption, to be checked against failures as soon as they come."),
   ('p', "For the four seals: λ = 4 ÷ 365 days, that is 0.011 a day, or 4 failures a year."),
 
   ('h2', 'step-3', "Step 3: calculate the chance of having the part"),

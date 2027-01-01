@@ -58,6 +58,7 @@ FR = dict(
   ("Les pannes d'un composant comptent-elles pour l'équipement ?", "Oui. Une panne saisie sur un composant compte pour son équipement parent dans l'arborescence. Le MTBF de l'équipement tient donc compte de ses composants."),
   ("Faut-il connecter notre GMAO pour démarrer ?", "Non. Chaque champ d'une panne, de la date de détection au mode de défaillance, peut venir de la GMAO ou être saisi à la main. Un import ne fait que pré-remplir."),
  ],
+ read=[("Lire l'article : le calcul du MTBF et du MTTR, avec un exemple chiffré", 'calcul-mtbf-mttr')],
  cta_h2="Voyez le MTBF de chaque mode face à l'AMDEC",
  cta_p="En 30 minutes, nous vous montrons les indicateurs de fiabilité sur un parc fictif de 112 équipements, puis nous regardons ce que donnerait un pilote sur vos données.",
  mock=dict(
@@ -136,6 +137,7 @@ EN = dict(
   ("Do component failures count for the asset?", "Yes. A failure logged on a component counts for its parent asset in the asset tree. So the asset's MTBF takes its components into account."),
   ("Do we need to connect our CMMS to get started?", "No. Every field of a failure, from detection date to failure mode, can come from the CMMS or be entered by hand. An import only pre-fills."),
  ],
+ read=[("Read the article: how to calculate MTBF and MTTR, with an example", 'calculate-mtbf-mttr')],
  cta_h2="See each mode's MTBF set against the FMECA",
  cta_p="In 30 minutes, we show you the reliability indicators on a fictional fleet of 112 assets, then look at what a pilot on your data would involve.",
  mock=dict(

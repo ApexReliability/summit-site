@@ -70,6 +70,7 @@ FR = dict(
   ("Et les pannes sans mode de défaillance ?", "Elles restent dans la file de revue des ordres de travail jusqu'à ce qu'un mode leur soit attribué. D'ici là, elles ne comptent dans le MTBF d'aucun mode."),
   ("AMDEC moyens ou AMDEC produit ?", "Summit RMS traite l'AMDEC moyens : les modes de défaillance de vos équipements. L'AMDEC produit, menée en conception, n'est pas son objet."),
  ],
+ read=[("Lire l'article : mettre à jour son AMDEC maintenance à partir des ordres de travail", 'mettre-a-jour-amdec-maintenance')],
  cta_h2="Voyez quels modes s'écartent de votre AMDEC",
  cta_p="En 30 minutes, nous vous montrons l'AMDEC dynamique sur un parc fictif de 112 équipements, puis nous regardons ce que donnerait un pilote sur vos données.",
  mock=dict(
@@ -144,6 +145,7 @@ EN = dict(
   ("What about failures with no failure mode?", "They stay in the work order review queue until a mode is assigned. Until then, they count towards no mode's MTBF."),
   ("Process FMECA or design FMECA?", "Summit RMS handles FMECA on your equipment: the failure modes of your assets. Design FMECA, carried out on a product, is not what it is for."),
  ],
+ read=[("Read the article: how to keep your maintenance FMECA up to date", 'keep-maintenance-fmeca-up-to-date')],
  cta_h2="See which modes drift from your FMECA",
  cta_p="In 30 minutes, we show you the dynamic FMECA on a fictional fleet of 112 assets, then look at what a pilot on your data would involve.",
  mock=dict(

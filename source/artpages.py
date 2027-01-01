@@ -104,6 +104,8 @@ AR_CSS = r"""
   .ar-box{padding:22px 20px}
   .ar-fig table{font-size:14.5px}
   .ar-fig th,.ar-fig td{padding:10px 9px}
+  .ar-fig .wide th,.ar-fig .wide td{padding:10px 6px}
+  .ar-fig .wide{font-size:13.5px}
   .ar-formula{font-size:15px;padding:14px 16px}
 }
 """
@@ -189,13 +191,15 @@ AR_JS = r"""
 
 
 def inline(s, lang, lk):
-    """Escape and set French typography, then **bold** and [label](module key | https URL)."""
+    """Escape and set French typography, then **bold** and [label](module key | art:<article key> | https URL)."""
     s = T({'lang': lang}, s)
     if lang == 'fr':
-        s = s.replace(' %', '&nbsp;%').replace('\u00a0', '&nbsp;')
+        s = re.sub(r'(?<=\d) (?=\d{3}\b)', '&nbsp;', s).replace(' %', '&nbsp;%').replace('\u00a0', '&nbsp;')
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     def link(m):
         label, target = m.group(1), m.group(2)
+        if target.startswith('art:'):
+            return f'<a {lk["art"](target[4:])}>{label}</a>'
         href = target if target.startswith('http') else lk['mod'](target)
         return f'<a href="{href}">{label}</a>'
     return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, s)
@@ -207,8 +211,9 @@ def links(key, lang, preview):
     home = root if lang == 'fr' else root + 'en/'
     other = 'en' if lang == 'fr' else 'fr'
     if preview:
-        return dict(home='#', mod=lambda k: '#', lib='#', other='#', fonts=None)
+        return dict(home='#', mod=lambda k: '#', lib='#', other='#', fonts=None, art=lambda k: f'href="#" data-go="{k}"')
     return dict(home=home, lib=home + 'articles/', fonts=root + 'fonts/',
+                art=lambda k: f'href="{home}articles/{getattr(load(k), lang.upper())["slug"]}/"',
                 mod=lambda k: root + ('modules/' if lang == 'fr' else 'en/modules/') + REG[k]['slug'][lang] + '/',
                 other=root + ('en/articles/' if other == 'en' else 'articles/') + ('' if key is None else getattr(load(key), other.upper())['slug'] + '/'))
 
@@ -264,7 +269,7 @@ def markup(key, lang, preview=False, p=''):
             cls = lambda c: ' class="n"' if c in num else ''
             th = ''.join(f'<th scope="col"{cls(c)}>{x(h)}</th>' for c, h in enumerate(head))
             tr = ''.join('<tr>' + ''.join(f'<td{cls(c)}>{x(v)}</td>' for c, v in enumerate(r)) + '</tr>' for r in rows)
-            tcls = ' class="narrow"' if len(head) <= 2 else ''
+            tcls = ' class="narrow"' if len(head) <= 2 else ' class="wide"' if len(head) >= 5 else ''
             out.append(f'<figure class="ar-fig"><table{tcls}><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table><figcaption>{x(cap)}</figcaption></figure>')
         elif kind == 'ul':
             out.append('<ul class="ar-list">' + ''.join(f'<li>{x(s)}</li>' for s in b[1]) + '</ul>')
@@ -273,7 +278,7 @@ def markup(key, lang, preview=False, p=''):
             toc.append((bid, title))
             ps = ''.join(f'<p>{x(s)}</p>' for s in paras)
             out.append(f'<aside class="ar-box" aria-labelledby="{i(bid)}"><span class="tag">{U["box_tag"]}</span><h2 id="{i(bid)}">{x(title)}</h2>{ps}'
-                       f'<a class="btn btn-action" href="{mod(target)}">{t(label)} →</a></aside>')
+                       f'<a class="btn btn-action" href="{mod(target)}">{t(label)}&nbsp;→</a></aside>')
     toc.append(('faq', L['faq_h2']))
     faq = ''.join(f'<details><summary>{x(q)}</summary><p>{x(a)}</p></details>' for q, a in L['faq'])
     tocl = ''.join(f'<li><a href="#{i(a)}">{x(b)}</a></li>' for a, b in toc)
@@ -308,7 +313,7 @@ def library_markup(lang, preview=False, p=''):
     arts = listing(lang)
     row = lambda a: (f'<li class="lb-i" data-topic="{a["topic"]}"><div class="lb-m"><span class="lb-t">{t(TOPICS[a["topic"]][lang])}</span>'
                      f'<time datetime="{a["date"]}">{E(day(a["date"], lang))}</time><span>{E(U["read"](a["mins"]))}</span></div>'
-                     f'<div><h3><a href="{"#" if preview else a["slug"] + "/"}"' + (f' data-go="{a["key"] or "sample"}"' if preview else '') +
+                     f'<div><h3><a href="{"#" if preview else a["slug"] + "/"}"' + (f' data-go="{a["key"]}"' if preview else '') +
                      f'>{t(a["title"])}</a></h3><p>{t(a["desc"])}</p></div></li>')
     used = [k for k in TOPICS if any(a['topic'] == k for a in arts)]
     tools = ''
@@ -409,24 +414,7 @@ def library_page(lang, preview=False, analytics=False):
                  COPY_JS + MENU_JS + LB_JS + (PV_IN if preview else ''))
 
 
-# ---------- preview: the real pages in a frame (desktop or phone width), today and with made-up entries ----------
-PV_SAMPLES = [
- dict(topic='amdec', date='2027-01-08', mins=7, fr=("Mettre à jour son AMDEC maintenance avec les ordres de travail", "Comment passer d'une AMDEC figée à une AMDEC qui suit les pannes réelles, sans tout recoter."),
-      en=("Keeping your maintenance FMECA up to date with work orders", "How to move from a frozen FMECA to one that follows real failures, without rating everything again.")),
- dict(topic='ot', date='2027-01-15', mins=5, fr=("Codes de défaillance dans la GMAO : combien, et lesquels ?", "Construire une liste courte que les techniciens utilisent vraiment, à partir des modes de l'AMDEC."),
-      en=("Failure codes in the CMMS: how many, and which ones?", "Build a short list that technicians really use, starting from the FMECA modes.")),
- dict(topic='indicateurs', date='2027-01-22', mins=6, fr=("Calculer le MTBF et le MTTR sans fausser la comparaison", "Le niveau, la période et les arrêts à retenir pour que deux équipements se comparent."),
-      en=("Calculating MTBF and MTTR without skewing the comparison", "The level, the period and the stops to keep so that two assets can be compared.")),
- dict(topic='criticite', date='2027-01-29', mins=6, fr=("Matrice de criticité : fixer des seuils qui servent à décider", "Relier chaque zone de la matrice à une action, et non à une couleur."),
-      en=("Criticality matrix: setting thresholds that drive decisions", "Tie each zone of the matrix to an action, not just a colour.")),
- dict(topic='pieces', date='2027-02-05', mins=5, fr=("Pièces critiques sans historique : par où commencer", "Estimer un premier stock avec l'AMDEC, puis le corriger dès les premières pannes."),
-      en=("Critical parts with no history: where to start", "Estimate a first stock from the FMECA, then correct it from the first failures.")),
- dict(topic='amdec', date='2027-02-12', mins=8, fr=("Mener un atelier AMDEC en une demi-journée", "Qui inviter, quoi préparer et comment garder le groupe sur les modes qui comptent."),
-      en=("Running an FMECA workshop in half a day", "Who to invite, what to prepare and how to keep the group on the modes that matter.")),
- dict(topic='criticite', date='2027-02-19', mins=5, fr=("Classer ses équipements par le risque plutôt que par le coût", "Pourquoi le classement change, et ce que cela déplace dans le plan de maintenance."),
-      en=("Ranking assets by risk rather than by cost", "Why the ranking changes, and what it moves in the maintenance plan.")),
-]
-
+# ---------- preview: the real pages in a frame, at desktop or phone width ----------
 PV_IN = r"""
 addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a');if(!a)return;
@@ -447,62 +435,54 @@ body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;back
 .pv button+button{border-left:1px solid light-dark(#9CC3CA,#24525C)}
 .pv button[aria-pressed=true]{background:light-dark(#004F60,#4FB3C1);color:light-dark(#F3F7F8,#071C22)}
 .pv button:focus-visible{outline:3px solid #FCC200;outline-offset:-3px}
-#note{flex:1 1 100%;margin:0;font-weight:400;font-size:14px}
-#note[hidden]{display:none}
 #stage{flex:1;min-height:0;display:flex;justify-content:center}
 iframe{border:0;width:100%;height:100%;background:light-dark(#F3F7F8,#071C22)}
 #stage.phone{padding:14px}
 #stage.phone iframe{width:390px;max-width:100%;max-height:844px;border-radius:24px;outline:8px solid #0B1A1F}
-@media (max-width:600px){.pv .dev{display:none}.pv button{padding:6px 10px}}
+@media (max-width:760px){.pv .dev{display:none}.pv div{max-width:100%;overflow-x:auto}.pv button{padding:6px 10px;flex:none;white-space:nowrap}}
 """
 
 
 def preview():
-    """One file holding the library, the first article and the home page, today and with sample entries."""
+    """One file holding the library, every article and the home page."""
     pages = {}
-    first = next(iter(ARTS))
-    for when in ('now', 'later'):
-        articles.SAMPLES[:] = PV_SAMPLES if when == 'later' else []
-        for lg in ('fr', 'en'):
-            H = HOME_FR if lg == 'fr' else HOME_EN
-            home = site_page(H, '#', SITE, SITE, 'en' if lg == 'fr' else 'fr', mod_links=['#'] * 5, arts=articles.for_menu(lg, '', preview=True))
-            pages[f'library-{lg}-{when}'] = library_page(lg, True)
-            pages[f'{first}-{lg}-{when}'] = page(first, lg, True)
-            pages[f'home-{lg}-{when}'] = home.replace('</body>', f'<script>{PV_IN}</script></body>')
-    articles.SAMPLES[:] = []
+    for lg in ('fr', 'en'):
+        H = HOME_FR if lg == 'fr' else HOME_EN
+        home = site_page(H, '#', SITE, SITE, 'en' if lg == 'fr' else 'fr', mod_links=['#'] * 5, arts=articles.for_menu(lg, '', preview=True))
+        pages[f'library-{lg}'] = library_page(lg, True)
+        pages[f'home-{lg}'] = home.replace('</body>', f'<script>{PV_IN}</script></body>')
+        for k in ARTS:
+            pages[f'{k}-{lg}'] = page(k, lg, True)
     grp = lambda a, opts, cls='': f'<div role="group"{cls}>' + ''.join(f'<button type="button" data-k="{a}" data-v="{v}">{l}</button>' for v, l in opts) + '</div>'
     data = json.dumps(pages, ensure_ascii=False).replace('</', '<\\/').replace('<!--', '<\\!--')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Articles menu and library preview</title>
-<meta name="claude:search" content="Review preview of a website change for Summit RMS: an Articles menu in the top bar and a library page listing every article, with topic filters and search. A toolbar switches page, language, phone width, theme, and between today's single article and a fuller library with sample titles.">
+<title>Summit RMS articles preview</title>
+<meta name="claude:search" content="Review preview of the Summit RMS website articles, in French and English: the library and every article. A toolbar switches page, language, phone width and theme.">
 {FONTS}
 <style>{PV_CSS}</style></head>
 <body>
 <div class="pv">
-{grp('go', [('library', 'Library'), (first, 'Article'), ('home', 'Home')])}
-{grp('when', [('now', 'Today'), ('later', 'In 7 weeks')])}
+{grp('go', [('library', 'Library')] + [(k, E(r['short']['en'])) for k, r in ARTS.items()] + [('home', 'Home')])}
 {grp('lang', [('fr', 'FR'), ('en', 'EN')])}
 {grp('dev', [('desktop', 'Desktop'), ('phone', 'Phone')], ' class="dev"')}
 {grp('theme', [('light', 'Light'), ('dark', 'Dark')])}
-<p id="note" hidden>Only the article on minimum stock is real. The seven others are sample titles, to show the menu and the filters once they fill up.</p>
 </div>
 <div id="stage"><iframe id="f" title="Page preview"></iframe></div>
 <script>
 const PAGES={data};
-const st={{go:'library',when:'now',lang:'fr',dev:'desktop',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}},f=document.getElementById('f');
+const st={{go:'library',lang:'fr',dev:'desktop',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}},f=document.getElementById('f');
 let shown='';
 function paint(){{try{{f.contentDocument.documentElement.setAttribute('data-theme',st.theme)}}catch(e){{}}}}
 function show(){{
-  const id=st.go+'-'+st.lang+'-'+st.when;
+  const id=st.go+'-'+st.lang;
   if(id!==shown){{shown=id;f.srcdoc=PAGES[id].replace('<html ','<html data-theme="'+st.theme+'" ')}}else paint();
   document.documentElement.setAttribute('data-theme',st.theme);
   document.getElementById('stage').className=st.dev;
-  document.getElementById('note').hidden=st.when!=='later';
   document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.k]===b.dataset.v)));
 }}
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{{st[b.dataset.k]=b.dataset.v;show()}}));
-addEventListener('message',e=>{{if(!e.data||!e.data.pv)return;if(e.data.lang)st.lang=e.data.lang;if(e.data.go&&PAGES[e.data.go+'-fr-now'])st.go=e.data.go;show()}});
+addEventListener('message',e=>{{if(!e.data||!e.data.pv)return;if(e.data.lang)st.lang=e.data.lang;if(e.data.go&&PAGES[e.data.go+'-fr'])st.go=e.data.go;show()}});
 show();
 </script>
 </body></html>

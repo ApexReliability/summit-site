@@ -16,11 +16,13 @@ TOPICS = {
  'indicateurs': dict(fr="Indicateurs", en="Indicators"),
  'criticite':   dict(fr="Criticité", en="Criticality"),
 }
-# key -> publishing date, topic, short name for the breadcrumb
+# key -> publishing date, topic, short name for the breadcrumb. On equal dates the first ones here show first.
 ARTS = {
+ 'amdec': dict(date='2027-01-01', topic='amdec', short=dict(fr="Mettre à jour l'AMDEC", en="Updating the FMECA")),
+ 'codes': dict(date='2027-01-01', topic='ot', short=dict(fr="Codes de défaillance", en="Failure codes")),
+ 'mtbf': dict(date='2027-01-01', topic='indicateurs', short=dict(fr="Calcul du MTBF", en="Calculating MTBF")),
  'stock': dict(date='2027-01-01', topic='pieces', short=dict(fr="Stock minimum", en="Minimum stock")),
 }
-SAMPLES = []      # preview only: made-up entries showing the menu and the library once they fill up
 
 MONTHS = {
  'fr': "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
@@ -60,8 +62,6 @@ def listing(lang):
     for k, r in ARTS.items():
         L = getattr(load(k), lang.upper())
         out.append(dict(key=k, slug=L['slug'], title=L['h1'], desc=L['meta_desc'], topic=r['topic'], date=r['date'], mins=minutes(L)))
-    for s in SAMPLES:
-        out.append(dict(key=None, slug='', title=s[lang][0], desc=s[lang][1], topic=s['topic'], date=s['date'], mins=s['mins']))
     return sorted(out, key=lambda a: a['date'], reverse=True)
 
 
@@ -70,7 +70,7 @@ def for_menu(lang, base, cur=None, preview=False):
     an article key on its own page."""
     href = lambda slug: '#' if preview else base + 'articles/' + (slug + '/' if slug else '')
     here = lambda k: ' aria-current="page"' if k and k == cur else ''
-    go = lambda k: f' data-go="{k or "sample"}"' if preview else ''
+    go = lambda k: f' data-go="{k}"' if preview else ''
     rows = [(a['title'], f"{TOPICS[a['topic']][lang]} · {day(a['date'], lang)}", href(a['slug']), go(a['key']) + here(a['key']))
             for a in listing(lang)[:LATEST]]
     return dict(rows=rows, all=(href(''), go('library') + here('all')))
