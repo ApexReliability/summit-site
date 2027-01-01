@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calcul du MTBF et du MTTR, exemple chiffré · Summit RMS</title>
+<meta name="description" content="Calculer le MTBF et le MTTR d&#x27;un équipement : formules, exemple complet, erreurs courantes et formule Excel pour juger un MTBF sur peu de pannes.">
+<link rel="canonical" href="https://summit-reliability.fr/articles/calcul-mtbf-mttr/">
+<link rel="alternate" hreflang="fr" href="https://summit-reliability.fr/articles/calcul-mtbf-mttr/">
+<link rel="alternate" hreflang="en" href="https://summit-reliability.fr/en/articles/calculate-mtbf-mttr/">
+<link rel="alternate" hreflang="x-default" href="https://summit-reliability.fr/articles/calcul-mtbf-mttr/">
+<meta property="og:title" content="Calcul du MTBF et du MTTR : la méthode, avec un exemple chiffré">
+<meta property="og:description" content="Calculer le MTBF et le MTTR d&#x27;un équipement : formules, exemple complet, erreurs courantes et formule Excel pour juger un MTBF sur peu de pannes.">
+<meta property="og:url" content="https://summit-reliability.fr/articles/calcul-mtbf-mttr/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://summit-reliability.fr/og-fr.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EAF2F4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B2730" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FCC200'/%3E%3Cpath d='M10 48 L20 38 L27 43 L38 19 L46 31 L54 48' stroke='%23004F60' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<style>
+/* Layout: teal hero band with product mock, then light sections on a 1160px column; identity Ridgeline (Apex teal + Golden Poppy, IBM Plex) */
+:root{
+  --bg:#F3F7F8; --surface:#FFFFFF; --raised:#E1ECEE; --line:#CFDEE1;
+  --fg:#004F60; --fg2:#1F6E7E; --muted:#3D5F66;
+  --action:#004F60; --on-action:#F3F7F8;
+  --gold:#FCC200; --on-gold:#00303A; --mist:#9CC3CA;
+  --hero:#EAF2F4; --on-hero:#004F60; --on-hero-2:#1F6E7E; --hero-line:#C3D7DB; --hero-em:#004F60;
+  --grid:rgba(0,79,96,.07); --trace:rgba(0,79,96,.42); --trace-2:rgba(0,79,96,.16); --gold-halo:rgba(252,194,0,.4);
+  --band:#004F60; --on-band:#F3F7F8; --on-band-2:#B9D6DB; --band-line:#1F6E7E;
+  --mk-frame:#B9D0D5; --mk-curve:#004F60; --mk-dot:#FCC200;
+  --em-h:.32em; --em-b:.04em; --em-o:.5; --mock-shadow:0 24px 60px -28px rgba(0,79,96,.4);
+  --sans:'IBM Plex Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#071C22; --surface:#0D2A32; --raised:#143843; --line:#24525C;
+  --fg:#E8F1F3; --fg2:#9CC3CA; --muted:#8FB3B9;
+  --action:#4FB3C1; --on-action:#071C22; --mist:#6E949B;
+  --hero:#0B2730; --on-hero:#E8F1F3; --on-hero-2:#9CC3CA; --hero-line:#24525C; --hero-em:#FCC200; --grid:rgba(156,195,202,.06); --trace:rgba(79,179,193,.5); --trace-2:rgba(79,179,193,.2); --gold-halo:rgba(252,194,0,.2);
+  --band:#0B2730; --on-band:#E8F1F3; --on-band-2:#9CC3CA; --band-line:#24525C; --mk-frame:#24525C; --mk-curve:#FCC200; --mk-dot:#F3F7F8;
+  --em-h:3px; --em-b:-.02em; --em-o:.55; --mock-shadow:0 24px 60px -24px rgba(0,0,0,.45); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#071C22; --surface:#0D2A32; --raised:#143843; --line:#24525C;
+  --fg:#E8F1F3; --fg2:#9CC3CA; --muted:#8FB3B9;
+  --action:#4FB3C1; --on-action:#071C22; --mist:#6E949B;
+  --hero:#0B2730; --on-hero:#E8F1F3; --on-hero-2:#9CC3CA; --hero-line:#24525C; --hero-em:#FCC200; --grid:rgba(156,195,202,.06); --trace:rgba(79,179,193,.5); --trace-2:rgba(79,179,193,.2); --gold-halo:rgba(252,194,0,.2);
+  --band:#0B2730; --on-band:#E8F1F3; --on-band-2:#9CC3CA; --band-line:#24525C; --mk-frame:#24525C; --mk-curve:#FCC200; --mk-dot:#F3F7F8;
+  --em-h:3px; --em-b:-.02em; --em-o:.55; --mock-shadow:0 24px 60px -24px rgba(0,0,0,.45); color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-0.02em;line-height:1.15}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s ease, background-color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--on-gold)}
+.btn-ghost{border-color:var(--on-hero-2);color:var(--on-hero)}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.btn-action{background:var(--action);color:var(--on-action)}
+
+/* header + hero */
+.hero{background:var(--hero);color:var(--on-hero)}
+.bar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;background:var(--hero);color:var(--on-hero);border-bottom:1px solid var(--hero-line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:21;background:var(--hero)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.nav .btn .s{display:none}
+section,.hero-grid{scroll-margin-top:76px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--on-hero)}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{font-size:21px;letter-spacing:-.02em}
+.brand svg rect{stroke:var(--mk-frame)}.brand svg path{stroke:var(--mk-curve)}.brand svg circle{fill:var(--mk-dot)}
+.brand span{font-family:var(--mono);font-size:12px;letter-spacing:.35em;color:var(--on-hero-2);margin-left:2px}
+.nav{display:flex;align-items:center;gap:26px;font-size:15px}
+.nav a{text-decoration:none;color:var(--on-hero-2)}
+.nav a:hover{color:var(--on-hero)}
+.nav .btn{min-height:40px;padding:8px 16px;font-size:15px}
+.lang{font-family:var(--mono);font-size:13px;letter-spacing:.1em;border:1px solid var(--hero-line);border-radius:6px;padding:5px 9px;background:transparent;color:var(--on-hero);cursor:pointer;text-decoration:none}
+.nav .links{display:contents}
+.nav a.btn-gold{color:var(--on-gold)}
+@media (max-width:860px){.nav .links{display:none}}
+@media (max-width:520px){.nav .btn .l{display:none}.nav .btn .s{display:inline}.nav{gap:10px}.brand b{font-size:19px}.brand svg{width:34px;height:34px}}
+@media (max-width:380px){.nav{gap:6px}.nav .btn{padding-inline:12px}.top{gap:10px}}
+@media (max-width:345px){.brand span{display:none}}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:64px 92px}
+.hero h1{font-size:clamp(2.05rem,4.1vw,3.35rem);font-weight:700;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--hero-em)}
+.hero .eyebrow{color:var(--on-hero-2)}
+.lead{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--on-hero-2);margin-top:22px;max-width:56ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.sectors{margin-top:30px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--on-hero-2)}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:28px 64px}}
+
+/* product mock */
+.mock{background:var(--surface);color:var(--fg);border-radius:14px;padding:22px;box-shadow:var(--mock-shadow);border:1px solid var(--line)}
+.mock-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.mock-h b{font-size:16px}
+.mock-h span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:12px 12px;align-items:center;font-size:14px}
+.bars .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:10px;border-radius:5px;background:var(--raised);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:var(--action)}
+.bars .s{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.queue{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.queue .q{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.queue .q b{font-family:var(--mono);font-weight:500;color:var(--fg2)}
+.ot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--raised);border-radius:8px;padding:10px 12px;font-size:14px}
+.ot code{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.ot .t{flex:1 1 12em;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--on-gold);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+
+/* sections */
+section{padding-block:88px}
+.sec-head{display:flex;flex-direction:column;gap:14px;max-width:46rem}
+.sec-head h2{font-size:clamp(1.7rem,3vw,2.4rem)}
+.sec-head p{color:var(--muted);font-size:1.08rem}
+.constats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}
+.constat{border-top:2px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
+.constat h3{font-size:1.15rem}
+.constat p{color:var(--muted);font-size:16px}
+.loop-h{margin-top:72px;display:flex;flex-direction:column;gap:8px}
+.loop-h h3{font-size:1.45rem}
+.loop-h p{color:var(--muted)}
+.loop{display:flex;gap:10px;align-items:stretch;margin-top:26px}
+.step{flex:1 1 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.step .where{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--fg2);background:var(--raised);border-radius:5px;padding:2px 8px}
+.step.cmms .where{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.step h4{margin:0;font-size:1.02rem;line-height:1.3}
+.step p{font-size:14.5px;color:var(--muted);line-height:1.5}
+.arr{flex:none;align-self:center;color:var(--fg2);width:22px;height:22px}
+.return{margin-top:10px;display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:12px;padding:14px 18px;color:var(--muted);font-size:15px}
+.return svg{flex:none;width:22px;height:22px;color:var(--fg2)}
+@media (max-width:860px){.constats{grid-template-columns:minmax(0,1fr)}.loop{flex-direction:column}.arr{transform:rotate(90deg)}}
+
+.alt{background:var(--surface);border-block:1px solid var(--line)}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.feat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.feat .tag{align-self:flex-start;font-family:var(--mono);font-size:12.5px;color:var(--fg2);background:var(--raised);border-radius:6px;padding:3px 9px}
+.feat h3{font-size:1.18rem}
+.feat p{color:var(--muted);font-size:16px}
+.feat.wide{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.feat.wide .txt{display:flex;flex-direction:column;gap:12px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini > div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.mini span{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.mini .track{height:8px}
+.feat.link{position:relative}
+.feat.link h3 a{color:inherit;text-decoration:none}
+.feat.link h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.feat.link h3 a:focus-visible{outline:none}
+.feat.link:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.feat .more{margin-top:auto;padding-top:2px;font-size:15px;font-weight:600;color:var(--fg2)}
+.feat.wide .more{margin-top:2px}
+.feat.link:hover h3{color:var(--fg2)}
+@media (max-width:980px){.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.features{grid-template-columns:minmax(0,1fr)}.feat.wide{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
+.offer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.offer h3{font-size:1.2rem}
+.offer ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.offer li{position:relative;padding-left:22px;color:var(--muted);font-size:16px}
+.offer li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--gold)}
+@media (max-width:760px){.offers{grid-template-columns:minmax(0,1fr)}}
+.pilot{margin-top:20px;background:var(--band);color:var(--on-band);border-radius:16px;padding:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.pilot h3{font-size:1.55rem}
+.pilot p{color:var(--on-band-2);margin-top:10px}
+.pilot .btn{margin-top:22px}
+.pilot ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.pilot li{counter-increment:s;border-top:2px solid var(--band-line);padding-top:12px;font-size:15px;line-height:1.45}
+.pilot li::before{content:counter(s, decimal-leading-zero);display:block;font-family:var(--mono);color:var(--gold);font-size:14px;margin-bottom:6px}
+@media (max-width:860px){.pilot{grid-template-columns:minmax(0,1fr);padding:26px}.pilot ol{grid-template-columns:minmax(0,1fr)}}
+
+.trust{background:var(--raised)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-block:26px}
+.trust div{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
+.trust svg{flex:none;width:20px;height:20px;color:var(--fg2)}
+@media (max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.trust .wrap{grid-template-columns:minmax(0,1fr)}}
+
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.about .body{display:flex;flex-direction:column;gap:14px;color:var(--muted);max-width:62ch}
+.about .sign{font-family:var(--mono);font-size:13px;color:var(--fg2);letter-spacing:.04em}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+.contact{background:var(--band);color:var(--on-band)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:80px}
+.contact .eyebrow{color:var(--on-band-2)}
+.contact h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-top:14px}
+.contact p{color:var(--on-band-2);margin-top:14px;max-width:52ch}
+.mail{background:rgba(255,255,255,.05);border:1px solid var(--band-line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.mail span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-band-2)}
+.mail a.addr{font-family:var(--mono);font-size:clamp(1rem,2.2vw,1.25rem);color:var(--on-band);word-break:break-all;user-select:all}
+.mail .row{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr);padding-block:60px}}
+footer{padding-block:28px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* ---------- motion: one staged load sequence in the hero, read like an instrument powering up ---------- */
+@property --v{syntax:'<integer>';initial-value:0;inherits:false}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 75%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 75%,transparent 100%)}
+.trace{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;z-index:-1;pointer-events:none;overflow:visible}
+/* the trace is revealed with a clip, not a stroke dash: dashes break when the line is stretched across very wide screens */
+.trace path{fill:none;stroke:var(--trace);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.trace path.ghost{stroke:var(--trace-2);stroke-width:1.5}
+.peak{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold);z-index:-1;pointer-events:none}
+.peak::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0}
+.hero .brand svg path{stroke-dasharray:1;stroke-dashoffset:0}
+
+.mock .s{counter-reset:v var(--v);--v:var(--to)}
+.mock .s::after{content:counter(v)}
+.hero h1 em{position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:var(--em-b);height:var(--em-h);border-radius:2px;background:var(--gold);opacity:var(--em-o);transform-origin:left center;z-index:-1}
+.chip{position:relative}
+.chip::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--gold);opacity:0}
+
+@media (prefers-reduced-motion: no-preference){
+  .rv{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .top{animation:fade .5s ease-out both}
+  .hero .brand svg path{animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
+  .hero h1{animation:rise .8s cubic-bezier(.2,.7,.2,1) both,wipe .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .hero h1 em{animation:signal .5s 1.35s ease-out both}
+  .hero h1 em::after{animation:sweep .6s 1.45s cubic-bezier(.6,0,.2,1) both}
+  .trace{animation:reveal 2s .2s cubic-bezier(.45,0,.2,1) both}
+  .peak{animation:pop .4s 1.9s cubic-bezier(.3,1.6,.5,1) both}
+  .peak::after{animation:ring 1.4s 2.1s ease-out 2}
+  .mock{animation:lift .9s .35s cubic-bezier(.2,.7,.2,1) both}
+  .track i{animation:fill 1s cubic-bezier(.25,.8,.25,1) both;animation-delay:var(--d,0ms)}
+  .mock .s{animation:count 1s cubic-bezier(.25,.8,.25,1) both;animation-delay:var(--d,0ms)}
+  .queue{animation:rise .6s 1.55s cubic-bezier(.2,.7,.2,1) both}
+  .chip{animation:snap .45s 2.05s cubic-bezier(.3,1.6,.5,1) both}
+  .chip::after{animation:ring 1s 2.4s ease-out 1}
+  /* micro-interactions, kept quiet */
+  html{scroll-behavior:smooth}
+}
+@media (max-width:900px){.peak{display:none}.trace{opacity:.6}}
+
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .feat,.offer,.step{transition:border-color .2s ease,transform .2s ease}
+  .feat:hover,.offer:hover,.step:hover{border-color:var(--fg2);transform:translateY(-2px)}
+  .btn-gold:hover{box-shadow:0 0 0 4px var(--gold-halo)}
+}
+@media (hover:none){.btn:hover{transform:none}}
+/* section focus: the section you are reading is lit, the ones before and after recede (driven by FOCUS_JS) */
+@media (prefers-reduced-motion: no-preference){
+  .io-focus .focus{transition:opacity .7s ease,filter .7s ease;opacity:.28;filter:saturate(.3)}
+  .io-focus .focus.in{opacity:1;filter:none}
+}
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding-block:60px}
+  .hero-grid{padding-block:28px 60px}
+  .ctas .btn{flex:1 1 100%}
+  .lead{margin-top:18px}
+  .mock{padding:18px}
+  .bars{grid-template-columns:minmax(0,8.2em) minmax(0,1fr) 2em;gap:10px}
+  .constats{gap:22px;margin-top:32px}
+  .loop-h{margin-top:52px}
+  .features,.offers{margin-top:32px}
+  .feat,.offer{padding:22px}
+  .pilot{padding:22px}
+  .contact .wrap{padding-block:52px}
+  .mail .row .btn{flex:1 1 100%}
+  footer .wrap{flex-direction:column}
+}
+
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -20% 0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes reveal{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px -12px -12px -12px)}}
+@keyframes signal{from{color:var(--on-hero)}}
+@keyframes sweep{from{transform:scaleX(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(28px) scale(.98)}}
+@keyframes fill{from{width:0}}
+@keyframes count{from{--v:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes snap{from{transform:scale(.55);opacity:0}}
+@keyframes ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* header menu: modules dropdown (desktop) and menu sheet (phones), driven by MENU_JS */
+.mm{position:relative;display:inline-flex}
+.mm-b{display:inline-flex;align-items:center;gap:6px;font:inherit;color:var(--on-hero-2);background:none;border:0;padding:0;cursor:pointer}
+.mm-b:hover,.mm-b[aria-expanded="true"]{color:var(--on-hero)}
+.mm-b .chev{width:12px;height:12px;transition:transform .2s ease}
+.mm-b[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.mm-p{position:absolute;top:calc(100% + 23px);left:50%;transform:translateX(-50%);width:410px;background:var(--hero);border:1px solid var(--hero-line);border-radius:14px;box-shadow:0 22px 48px rgba(0,32,40,.22);padding:8px;z-index:30;animation:mm-in .16s ease-out}
+.mm-p[hidden],.mnav-p[hidden]{display:none}
+@keyframes mm-in{from{opacity:0;margin-top:-4px}to{opacity:1;margin-top:0}}
+.mm-h{margin:8px 10px 4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-hero-2)}
+.mm-list{list-style:none;margin:0;padding:0}
+.nav .mm-list a{display:flex;gap:12px;align-items:baseline;padding:10px;border-radius:10px;text-decoration:none;color:var(--on-hero)}
+.nav .mm-list a:hover,.nav .mm-list a:focus-visible{background:var(--hero-line);outline:none}
+.nav .mm-list a{position:relative}
+.nav .mm-list a[aria-current]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:var(--gold)}
+.mm-list .n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--on-hero-2);flex:none;min-width:1.7em}
+.mm-list .t b{display:block;text-wrap:balance;font-weight:600;font-size:15px;line-height:1.3}
+.mm-list .t small{display:block;font-size:13.5px;line-height:1.35;color:var(--on-hero-2);margin-top:2px}
+.nav .mm-all{display:block;margin:6px 2px 2px;padding:11px 10px 8px;border-top:1px solid var(--hero-line);font-size:14px;color:var(--on-hero-2)}
+.nav .mm-all:hover{color:var(--on-hero)}
+.mnav{display:none}
+.mnav-b{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--hero-line);border-radius:8px;background:transparent;color:var(--on-hero);cursor:pointer;padding:0}
+.mnav-b svg{width:20px;height:20px}
+.mnav-b .x,.mnav-b[aria-expanded="true"] .l{display:none}
+.mnav-b[aria-expanded="true"] .x{display:block}
+.mnav-p{position:absolute;left:0;right:0;top:100%;background:var(--hero);border-bottom:1px solid var(--hero-line);box-shadow:0 22px 36px rgba(0,32,40,.22);max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;padding:6px 0 14px;animation:mm-in .16s ease-out}
+.mnav-l{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--hero-line);list-style:none}
+.nav .mnav-l a{display:block;padding:10px;color:var(--on-hero);font-size:16px}
+.mnav .mm-h{margin-inline:10px}
+.mnav-a{margin-top:8px;padding-top:6px;border-top:1px solid var(--hero-line)}
+@media (max-width:860px){.mnav{display:block}}
+@media (prefers-reduced-motion: reduce){.mm-p,.mnav-p{animation:none}.mm-b .chev{transition:none}}
+
+/* ---------- module pages: same hero band and sections as the home page, plus a module rail, numbered steps, a detail visual, data list, loop and FAQ ---------- */
+:root{--r1:#E6EFF1;--r2:#C7DCE0;--r3:#FBE3A0;--r4:#F6CB4D;--on-r:#00303A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--r1:#12333D;--r2:#1B4752;--r3:#4A4115;--r4:#7A6210;--on-r:#E8F1F3}}
+:root[data-theme="dark"]{--r1:#12333D;--r2:#1B4752;--r3:#4A4115;--r4:#7A6210;--on-r:#E8F1F3}
+.mp-rail{border-bottom:1px solid var(--hero-line)}
+.mp-rail ol{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mp-rail ol::-webkit-scrollbar{display:none}
+.mp-rail li{flex:1 0 auto}
+.mp-rail a{display:flex;align-items:baseline;gap:9px;padding:13px 12px 12px;text-decoration:none;color:var(--on-hero-2);font-size:14.5px;white-space:nowrap;border-bottom:3px solid transparent}
+.mp-rail a b{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.06em}
+.mp-rail a:hover{color:var(--on-hero)}
+.mp-rail a[aria-current]{color:var(--on-hero);font-weight:600;border-bottom-color:var(--gold)}
+.hero-grid.mp-hero{padding-block:40px 84px}
+.mp-hero h1{font-size:clamp(1.95rem,3.7vw,3.05rem)}
+.mp-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--on-hero-2)}
+.mp-crumb a{color:var(--on-hero-2);text-decoration:none}
+.mp-crumb a:hover{color:var(--on-hero);text-decoration:underline}
+.mp-crumb [aria-current]{color:var(--on-hero)}
+.mp-crumb .sep{opacity:.5}
+.mp-hero .eyebrow{margin-top:22px}
+
+.mp-steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:24px;counter-reset:st}
+.mp-steps li{counter-increment:st;position:relative;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.mp-steps li::before{content:counter(st,decimal-leading-zero);font-family:var(--mono);font-size:14px;color:var(--fg2);letter-spacing:.06em}
+.mp-steps li::after{content:"";position:absolute;top:-2px;left:0;width:40px;height:3px;border-radius:2px;background:var(--gold)}
+.mp-steps h3{font-size:1.12rem}
+.mp-steps p{color:var(--muted);font-size:16px}
+
+.mp-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.mp-detail .txt{display:flex;flex-direction:column;gap:16px}
+.mp-detail h2{font-size:clamp(1.6rem,2.8vw,2.25rem)}
+.mp-detail .txt > p{color:var(--muted);font-size:1.06rem}
+.mp-points{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.mp-points li{position:relative;padding-left:24px;color:var(--muted);font-size:16px}
+.mp-points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.mp-points b{color:var(--fg);font-weight:600}
+.mp-vis{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--mock-shadow)}
+.mp-vis-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+.mp-vis-h b{font-size:16px}
+.mp-vis-h b{min-width:0}
+.mp-vis-h span{flex:none;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.mp-split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.mp-data{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.mp-data li{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;padding:15px 18px;border-top:1px solid var(--line)}
+.mp-data li:first-child{border-top:0}
+.mp-data .d{min-width:0}
+.mp-data .d b{display:block;font-weight:600;font-size:16px}
+.mp-data .d span{display:block;color:var(--muted);font-size:14.5px;line-height:1.45;margin-top:2px}
+.src{flex:none;font-family:var(--mono);font-size:12px;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.src.imp{background:var(--raised);color:var(--fg2)}
+.src.inp{border:1px dashed var(--line);color:var(--muted)}
+.src.calc{background:var(--action);color:var(--on-action)}
+.mp-read a{color:var(--fg2);font-weight:600;text-underline-offset:3px}
+.mp-read a:hover{color:var(--fg)}
+.mp-note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;padding:14px 16px;font-size:15px;line-height:1.5}
+.mp-note svg{flex:none;width:20px;height:20px;color:var(--fg2);margin-top:1px}
+
+.mp-flow{display:flex;gap:10px;align-items:stretch;margin-top:40px}
+.mp-flow .node{flex:1 1 0;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--fg)}
+.mp-flow .node .where{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--fg2);background:var(--raised);border-radius:5px;padding:2px 8px}
+.mp-flow .node.cmms .where{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.mp-flow .node b{font-size:1.06rem;line-height:1.3}
+.mp-flow .node p{font-size:15px;color:var(--muted);line-height:1.5}
+.mp-flow .node.cur{background:var(--band);border-color:var(--band);color:var(--on-band)}
+.mp-flow .node.cur .where{background:var(--gold);color:var(--on-gold)}
+.mp-flow .node.cur p{color:var(--on-band-2)}
+.mp-flow .node .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--fg2)}
+
+.mp-faq details{border-top:1px solid var(--line)}
+.mp-faq details:last-child{border-bottom:1px solid var(--line)}
+.mp-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:18px;align-items:center;padding:18px 0;font-weight:600;font-size:1.05rem;line-height:1.4}
+.mp-faq summary::-webkit-details-marker{display:none}
+.mp-faq summary::after{content:"";flex:none;width:10px;height:10px;margin-right:7px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+.mp-faq details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.mp-faq details p{padding:0 0 20px;color:var(--muted);max-width:64ch}
+.mp-faq summary:hover{color:var(--fg2)}
+
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .mp-flow a.node{transition:border-color .2s ease,transform .2s ease}
+  .mp-flow a.node:hover{border-color:var(--fg2);transform:translateY(-2px)}
+}
+@media (max-width:980px){.mp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.mp-detail,.mp-split{grid-template-columns:minmax(0,1fr);gap:32px}.mp-detail .mp-vis{order:2}}
+@media (max-width:860px){.mp-flow{flex-direction:column}.mp-flow .arr{transform:rotate(90deg)}
+  .mp-rail ol{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
+@media (max-width:640px){
+  .hero-grid.mp-hero{padding-block:24px 56px}
+  .mp-steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:32px}
+  .mp-vis{padding:16px}
+  .mp-data li{flex-wrap:wrap}
+  .mp-flow{margin-top:28px}
+}
+
+/* ---------- article pages: hero band without mock, then a reading column with a sticky contents list ---------- */
+.ar-hero{max-width:52rem;padding-block:40px 72px}
+.ar-hero h1{font-size:clamp(1.95rem,3.6vw,2.9rem);margin-top:14px}
+.ar-hero .eyebrow{margin-top:22px}
+.ar-meta{margin-top:22px;font-family:var(--mono);font-size:13px;color:var(--on-hero-2)}
+.ar-main{padding-block:64px 88px}
+.ar-grid{display:grid;grid-template-columns:230px minmax(0,46rem);gap:64px;align-items:start;justify-content:center}
+.ar-toc{position:sticky;top:96px;font-size:14.5px}
+.ar-toc summary{list-style:none;font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2);padding-bottom:10px;pointer-events:none}
+.ar-toc summary::-webkit-details-marker{display:none}
+.ar-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.ar-toc a{display:block;padding:7px 0 7px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;line-height:1.4}
+.ar-toc a:hover{color:var(--fg);border-left-color:var(--mist)}
+.ar-toc a[aria-current="true"]{color:var(--fg);border-left-color:var(--gold);font-weight:600}
+.ar-body{font-size:17.5px;line-height:1.7;min-width:0}
+.ar-body h2{font-size:clamp(1.4rem,2.3vw,1.8rem);margin-top:56px;scroll-margin-top:88px}
+.ar-body > h2:first-child{margin-top:0}
+.ar-body p{margin-top:16px}
+.ar-body a:not(.btn){color:var(--fg2);text-underline-offset:3px}
+.ar-body a:not(.btn):hover{color:var(--fg)}
+.ar-body strong{font-weight:600}
+.ar-formula{margin:22px 0 6px;padding:16px 20px;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;font-family:var(--mono);font-size:16px;color:var(--fg);overflow-wrap:anywhere}
+.ar-code{margin:18px 0 6px;padding:14px 18px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-family:var(--mono);font-size:15px;overflow-x:auto}
+.ar-code code{font-family:inherit}
+.ar-fig{margin:24px 0 8px;overflow-x:auto}
+.ar-fig table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15.5px;line-height:1.45}
+.ar-fig th,.ar-fig td{padding:12px 16px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.ar-fig thead th{border-top:0;background:var(--raised);font-weight:600;color:var(--fg)}
+.ar-fig td{color:var(--muted)}
+.ar-fig td:first-child{color:var(--fg);font-weight:600}
+.ar-fig .n{text-align:right;white-space:nowrap}
+.ar-fig td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.ar-fig table.narrow{width:auto;min-width:min(100%,30rem)}
+.ar-fig figcaption{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.ar-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.ar-list li{position:relative;padding-left:24px}
+.ar-list li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.ar-box{margin-top:56px;padding:28px 30px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--mock-shadow)}
+.ar-box .tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.ar-box h2{margin-top:10px;scroll-margin-top:88px}
+.ar-box p{color:var(--muted);font-size:16.5px}
+.ar-box .btn{margin-top:22px}
+.ar-faq{margin-top:56px}
+.ar-faq h2{margin-bottom:18px}
+@media (max-width:980px){
+  .ar-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  .ar-toc{position:static;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px}
+  .ar-toc summary{pointer-events:auto;cursor:pointer;padding-bottom:0;display:flex;justify-content:space-between;align-items:center}
+  .ar-toc summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+  .ar-toc[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  .ar-toc[open] ol{margin-top:12px}
+}
+@media (max-width:640px){
+  .ar-hero{padding-block:24px 52px}
+  .ar-main{padding-block:36px 64px}
+  .ar-body{font-size:17px}
+  .ar-box{padding:22px 20px}
+  .ar-fig table{font-size:14.5px}
+  .ar-fig th,.ar-fig td{padding:10px 9px}
+  .ar-fig .wide th,.ar-fig .wide td{padding:10px 6px}
+  .ar-fig .wide{font-size:13.5px}
+  .ar-formula{font-size:15px;padding:14px 16px}
+}
+</style>
+<meta property="article:published_time" content="2027-01-01">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Calcul du MTBF et du MTTR : la méthode, avec un exemple chiffré", "description": "Calculer le MTBF et le MTTR d'un équipement : formules, exemple complet, erreurs courantes et formule Excel pour juger un MTBF sur peu de pannes.", "inLanguage": "fr", "mainEntityOfPage": "https://summit-reliability.fr/articles/calcul-mtbf-mttr/", "datePublished": "2027-01-01", "image": "https://summit-reliability.fr/og-fr.png", "author": {"@type": "Organization", "name": "Summit RMS", "url": "https://summit-reliability.fr/"}, "publisher": {"@type": "Organization", "name": "Apex Reliability", "url": "https://summit-reliability.fr/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle différence entre MTBF et MTTF ?", "acceptedAnswer": {"@type": "Answer", "text": "Le MTBF s'applique à ce qui se répare, comme une pompe ou un convoyeur. Le MTTF (Mean Time To Failure) s'applique à ce qui se remplace, comme un roulement ou une lampe : c'est sa durée de vie moyenne."}}, {"@type": "Question", "name": "Comment calculer le MTBF sans aucune panne ?", "acceptedAnswer": {"@type": "Answer", "text": "La division est impossible. Vous pouvez seulement dire que le MTBF dépasse probablement le tiers du temps observé : un an sans panne indique un MTBF d'au moins quatre mois, à 95 % de confiance. Le nombre de pannes par an, ici zéro, se lit plus facilement."}}, {"@type": "Question", "name": "Qu'est-ce qu'un bon MTBF ?", "acceptedAnswer": {"@type": "Answer", "text": "Il n'y a pas de valeur universelle : tout dépend de l'équipement, de son usage et du coût d'un arrêt. Comparez un équipement à lui-même dans le temps, ou à des équipements identiques suivis avec les mêmes règles."}}]}</script>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-k0SbRQ9Yq7ojhjcNcQBTv.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<header class="bar"><div class="wrap top"><a class="brand" href="../../" aria-label="Summit RMS, Accueil"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="10" stroke="#1F6E7E" stroke-width="2"/><path pathLength="1" d="M8 50 L19 39 L26 44 L38 18 L46 31 L56 50" stroke="#FCC200" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="18" r="4" fill="#F3F7F8"/></svg><b>Summit</b><span>RMS</span></a>
+<nav class="nav"><span class="links"><a href="../../#concept">Concept</a><span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="mm-d">Fonctionnalités<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mm-p" id="mm-d" hidden><p class="mm-h">Les 5 modules</p><ul class="mm-list"><li><a href="../../modules/revue-des-ordres-de-travail/"><span class="n">01</span><span class="t"><b>Revue des ordres de travail</b><small>Chaque panne rattachée au bon mode de défaillance</small></span></a></li><li><a href="../../modules/amdec-dynamique/"><span class="n">02</span><span class="t"><b>AMDEC dynamique</b><small>Le MTBF réel de chaque mode face à sa cotation</small></span></a></li><li><a href="../../modules/plan-de-maintenance-et-stocks/"><span class="n">03</span><span class="t"><b>Actions depuis l'AMDEC</b><small>Plan et stocks ajustés, efficacité mesurée</small></span></a></li><li><a href="../../modules/indicateurs-mtbf-mttr/"><span class="n">04</span><span class="t"><b>Indicateurs de fiabilité</b><small>MTBF et MTTR de chaque équipement</small></span></a></li><li><a href="../../modules/priorisation-des-equipements/"><span class="n">05</span><span class="t"><b>Vue de priorisation</b><small>Vos équipements classés par le risque</small></span></a></li></ul><a class="mm-all" href="../../#fonctionnalites">Vue d'ensemble des fonctionnalités →</a></div></span><a href="../../#offre">Offre</a><span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="mm-a">Articles<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mm-p" id="mm-a" hidden><p class="mm-h">Derniers articles</p><ul class="mm-list"><li><a href="../../articles/mettre-a-jour-amdec-maintenance/"><span class="t"><b>Mettre à jour son AMDEC maintenance à partir des ordres de travail</b><small>AMDEC · 1er janvier 2027</small></span></a></li><li><a href="../../articles/codes-de-defaillance-gmao/"><span class="t"><b>Codes de défaillance dans la GMAO&nbsp;: combien, et lesquels&nbsp;?</b><small>Ordres de travail · 1er janvier 2027</small></span></a></li><li><a href="../../articles/calcul-mtbf-mttr/" aria-current="page"><span class="t"><b>Calcul du MTBF et du MTTR&nbsp;: la méthode, avec un exemple chiffré</b><small>Indicateurs · 1er janvier 2027</small></span></a></li></ul><a class="mm-all" href="../../articles/">Tous les articles →</a></div></span></span><a class="btn btn-gold" href="#contact"><span class="l">Demander une démo</span><span class="s">Démo</span></a><a class="lang" href="../../en/articles/calculate-mtbf-mttr/" hreflang="en" lang="en" title="English version">EN</a><span class="mnav"><button type="button" class="mnav-b" data-menu aria-expanded="false" aria-controls="mm-m" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="l" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="x" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></svg></button><div class="mnav-p" id="mm-m" hidden><div class="wrap"><ul class="mnav-l"><li><a href="../../#concept">Concept</a></li><li><a href="../../#offre">Offre</a></li><li><a href="../../articles/">Articles</a></li></ul><p class="mm-h">Les 5 modules</p><ul class="mm-list"><li><a href="../../modules/revue-des-ordres-de-travail/"><span class="n">01</span><span class="t"><b>Revue des ordres de travail</b><small>Chaque panne rattachée au bon mode de défaillance</small></span></a></li><li><a href="../../modules/amdec-dynamique/"><span class="n">02</span><span class="t"><b>AMDEC dynamique</b><small>Le MTBF réel de chaque mode face à sa cotation</small></span></a></li><li><a href="../../modules/plan-de-maintenance-et-stocks/"><span class="n">03</span><span class="t"><b>Actions depuis l'AMDEC</b><small>Plan et stocks ajustés, efficacité mesurée</small></span></a></li><li><a href="../../modules/indicateurs-mtbf-mttr/"><span class="n">04</span><span class="t"><b>Indicateurs de fiabilité</b><small>MTBF et MTTR de chaque équipement</small></span></a></li><li><a href="../../modules/priorisation-des-equipements/"><span class="n">05</span><span class="t"><b>Vue de priorisation</b><small>Vos équipements classés par le risque</small></span></a></li></ul><a class="mm-all" href="../../#fonctionnalites">Vue d'ensemble des fonctionnalités →</a><div class="mnav-a"><p class="mm-h">Derniers articles</p><ul class="mm-list"><li><a href="../../articles/mettre-a-jour-amdec-maintenance/"><span class="t"><b>Mettre à jour son AMDEC maintenance à partir des ordres de travail</b><small>AMDEC · 1er janvier 2027</small></span></a></li><li><a href="../../articles/codes-de-defaillance-gmao/"><span class="t"><b>Codes de défaillance dans la GMAO&nbsp;: combien, et lesquels&nbsp;?</b><small>Ordres de travail · 1er janvier 2027</small></span></a></li><li><a href="../../articles/calcul-mtbf-mttr/" aria-current="page"><span class="t"><b>Calcul du MTBF et du MTTR&nbsp;: la méthode, avec un exemple chiffré</b><small>Indicateurs · 1er janvier 2027</small></span></a></li></ul><a class="mm-all" href="../../articles/">Tous les articles →</a></div></div></div></span></nav></div></header>
+<div class="hero mp">
+<div class="wrap"><div class="ar-hero">
+<nav class="mp-crumb rv" aria-label="Fil d&#x27;Ariane"><a href="../../">Accueil</a><span class="sep" aria-hidden="true">/</span><a href="../../articles/">Articles</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Calcul du MTBF</span></nav>
+<div class="eyebrow rv" style="--d:120ms">Article · Indicateurs</div>
+<h1 class="rv" style="--d:220ms">Calcul du MTBF et du MTTR&nbsp;: la méthode, avec un exemple chiffré</h1>
+<p class="lead rv" style="--d:420ms">Le MTBF dit combien de temps un équipement tourne entre deux pannes, le MTTR combien de temps prend sa réparation. Deux divisions suffisent. Ce qui fausse le résultat est ailleurs&nbsp;: ce que l'on compte comme panne, la période retenue et le nombre de pannes derrière le chiffre.</p>
+<p class="ar-meta rv" style="--d:520ms"><time datetime="2027-01-01">1er janvier 2027</time> · 6 min de lecture</p>
+</div></div></div>
+<main>
+<section class="ar-main"><div class="wrap ar-grid">
+<details class="ar-toc"><summary>Sommaire</summary><nav aria-label="Sommaire de l&#x27;article"><ol><li><a href="#formules">Les formules</a></li><li><a href="#exemple">L'exemple&nbsp;: un compresseur suivi pendant 90 jours</a></li><li><a href="#arret">Temps d'arrêt ou temps de réparation&nbsp;: ne pas les confondre</a></li><li><a href="#perimetre">Trois choix à fixer avant de calculer</a></li><li><a href="#erreurs">Les erreurs qui faussent le résultat</a></li><li><a href="#solidite">Que vaut un MTBF calculé sur peu de pannes&nbsp;?</a></li><li><a href="#mode">Aller plus loin&nbsp;: le MTBF par mode de défaillance</a></li><li><a href="#summit-rms">Avec Summit RMS</a></li><li><a href="#faq">Questions fréquentes</a></li></ol></nav></details>
+<article class="ar-body">
+<h2 id="formules">Les formules</h2><p>Le MTBF (Mean Time Between Failures) est le temps moyen de bon fonctionnement entre deux pannes&nbsp;:</p><p class="ar-formula">MTBF = (temps observé − temps d'arrêt) ÷ nombre de pannes</p><p>Le MTTR (Mean Time To Repair) est le temps moyen de réparation&nbsp;:</p><p class="ar-formula">MTTR = temps de réparation total ÷ nombre de réparations</p><p>La disponibilité est la part du temps où l'équipement peut produire&nbsp;:</p><p class="ar-formula">Disponibilité = 1 − temps d'arrêt ÷ temps observé</p><h2 id="exemple">L'exemple&nbsp;: un compresseur suivi pendant 90 jours</h2><p>Ce compresseur tourne jour et nuit, soit 90 × 24 = 2&nbsp;160 heures observées. Il est tombé en panne cinq fois&nbsp;:</p><figure class="ar-fig"><table><thead><tr><th scope="col">Panne</th><th scope="col" class="n">Arrêt</th><th scope="col" class="n">Réparation</th></tr></thead><tbody><tr><td>1</td><td class="n">6&nbsp;h</td><td class="n">2&nbsp;h</td></tr><tr><td>2</td><td class="n">3&nbsp;h</td><td class="n">1,5&nbsp;h</td></tr><tr><td>3</td><td class="n">14&nbsp;h</td><td class="n">4&nbsp;h</td></tr><tr><td>4</td><td class="n">5&nbsp;h</td><td class="n">2,5&nbsp;h</td></tr><tr><td>5</td><td class="n">2&nbsp;h</td><td class="n">2&nbsp;h</td></tr><tr><td>Total</td><td class="n">30&nbsp;h</td><td class="n">12&nbsp;h</td></tr></tbody></table><figcaption>Exemple fictif. L'arrêt va de la panne au redémarrage, la réparation est le temps de l'intervention.</figcaption></figure><ul class="ar-list"><li><strong>MTBF</strong> = (2&nbsp;160 − 30) ÷ 5 = 426 heures, soit un peu moins de 18 jours.</li><li><strong>MTTR</strong> = 12 ÷ 5 = 2,4 heures.</li><li><strong>Disponibilité</strong> = 1 − 30 ÷ 2&nbsp;160 = 98,6&nbsp;%.</li></ul><h2 id="arret">Temps d'arrêt ou temps de réparation&nbsp;: ne pas les confondre</h2><p>Le compresseur est arrêté 6 heures en moyenne, pour 2,4 heures de réparation. Les 3,6 heures restantes sont de l'attente&nbsp;: constater la panne, trouver un technicien, aller chercher la pièce. Réparer plus vite ne toucherait donc pas à plus de la moitié de l'arrêt&nbsp;: cette part dépend de l'organisation et du <a href="../../articles/stock-minimum-pieces-de-rechange/">stock minimum de pièces</a>.</p><p>Certains sites mesurent le MTTR de la panne au redémarrage, d'autres la seule intervention. Les deux choix se défendent, à condition de l'écrire et de s'y tenir. La formule répandue MTBF&nbsp;÷&nbsp;(MTBF&nbsp;+&nbsp;MTTR) ne donne la disponibilité réelle que dans le premier cas. Avec les 2,4 heures de réparation, elle afficherait 99,4&nbsp;% au lieu de 98,6&nbsp;%.</p><h2 id="perimetre">Trois choix à fixer avant de calculer</h2><ul class="ar-list"><li><strong>Le niveau.</strong> Un équipement, un de ses composants ou toute une ligne. Une panne de composant compte pour l'équipement qui le porte.</li><li><strong>Le temps.</strong> Heures calendaires ou heures de marche. Pour un équipement qui tourne 8 heures par jour, le résultat change d'un facteur 3.</li><li><strong>La panne.</strong> Une perte de fonction non planifiée. Un arrêt pour préventif, un réglage ou une amélioration n'en est pas une.</li></ul><p>Aucun de ces choix n'est le bon partout. Mais deux MTBF ne se comparent que si les trois sont identiques.</p><h2 id="erreurs">Les erreurs qui faussent le résultat</h2><ul class="ar-list"><li><strong>Compter tous les ordres de travail.</strong> Le préventif et les améliorations gonflent le nombre de pannes et font chuter le MTBF.</li><li><strong>Mélanger les niveaux.</strong> Douze pompes et 24 pannes dans l'année, c'est un MTBF d'environ 180 jours par pompe, et une panne tous les 15 jours pour l'atelier. Les deux sont justes, mais ne disent pas la même chose.</li><li><strong>Faire la moyenne des MTBF.</strong> Une pompe a eu une panne dans l'année, sa voisine neuf. La moyenne de leurs MTBF donne 203 jours. Le calcul correct, temps total sur pannes totales, donne 73 jours.</li><li><strong>Oublier les équipements sans panne.</strong> Leur temps de fonctionnement compte aussi dans le MTBF d'une famille.</li></ul><h2 id="solidite">Que vaut un MTBF calculé sur peu de pannes&nbsp;?</h2><p>Cinq pannes en 90 jours auraient pu être trois, ou huit, sans que le compresseur soit différent. Le tableau donne la plage où se trouve probablement le vrai MTBF, à 90&nbsp;% de confiance. Multipliez votre résultat par les deux coefficients&nbsp;:</p><figure class="ar-fig"><table><thead><tr><th scope="col">Pannes</th><th scope="col" class="n">Borne basse</th><th scope="col" class="n">Borne haute</th></tr></thead><tbody><tr><td>1</td><td class="n">×&nbsp;0,21</td><td class="n">×&nbsp;19,5</td></tr><tr><td>3</td><td class="n">×&nbsp;0,39</td><td class="n">×&nbsp;3,67</td></tr><tr><td>5</td><td class="n">×&nbsp;0,48</td><td class="n">×&nbsp;2,54</td></tr><tr><td>10</td><td class="n">×&nbsp;0,59</td><td class="n">×&nbsp;1,84</td></tr><tr><td>20</td><td class="n">×&nbsp;0,69</td><td class="n">×&nbsp;1,51</td></tr></tbody></table><figcaption>Plage à 90&nbsp;%, pour un taux de panne supposé constant sur la période.</figcaption></figure><p>Pour le compresseur, 426 heures veut dire entre 200 et 1&nbsp;080 heures environ. Un MTBF qui passe de 426 à 500 heures le trimestre suivant ne prouve donc rien. Pour un autre nombre de pannes n, dans Excel&nbsp;:</p><pre class="ar-code"><code>Borne basse
+=2*n/LOI.KHIDEUX.INVERSE(0,95;2*n+2)
+
+Borne haute
+=2*n/LOI.KHIDEUX.INVERSE(0,05;2*n)</code></pre><p>Le <a href="https://www.itl.nist.gov/div898/handbook/apr/section4/apr451.htm">manuel statistique du NIST</a> détaille cette méthode. En pratique, n'agissez pas sur un MTBF calculé avec moins de trois pannes, et suivez plutôt le nombre de pannes par an quand elles sont rares.</p><h2 id="mode">Aller plus loin&nbsp;: le MTBF par mode de défaillance</h2><p>Le MTBF du compresseur dit qu'il tombe en panne tous les 18 jours. Il ne dit pas quoi faire. Si trois pannes sur cinq viennent du clapet de refoulement, c'est le MTBF de ce mode qui compte, et c'est lui qui se compare à l'occurrence notée dans l'AMDEC. L'article sur la <a href="../../articles/mettre-a-jour-amdec-maintenance/">mise à jour de l'AMDEC à partir des ordres de travail</a> décrit cette étape.</p><aside class="ar-box" aria-labelledby="summit-rms"><span class="tag">Summit RMS</span><h2 id="summit-rms">Avec Summit RMS</h2><p>Summit RMS calcule le MTBF et le MTTR de chaque équipement à partir de vos ordres de travail&nbsp;: temps d'arrêt déduit pour le MTBF, durée des ordres de travail correctifs pour le MTTR. Une panne saisie sur un composant compte pour son équipement parent. Vous choisissez ensuite le périmètre&nbsp;: tout le parc, une branche ou un groupe.</p><p>Le MTBF est aussi mesuré par mode de défaillance et comparé à celui de l'AMDEC. Sous 3 pannes, il s'affiche en retrait. Chaque champ peut venir de votre GMAO ou se saisir à la main.</p><a class="btn btn-action" href="../../modules/indicateurs-mtbf-mttr/">Découvrir les indicateurs de fiabilité&nbsp;→</a></aside>
+<div class="ar-faq mp-faq"><h2 id="faq">Questions fréquentes</h2><details><summary>Quelle différence entre MTBF et MTTF&nbsp;?</summary><p>Le MTBF s'applique à ce qui se répare, comme une pompe ou un convoyeur. Le MTTF (Mean Time To Failure) s'applique à ce qui se remplace, comme un roulement ou une lampe&nbsp;: c'est sa durée de vie moyenne.</p></details><details><summary>Comment calculer le MTBF sans aucune panne&nbsp;?</summary><p>La division est impossible. Vous pouvez seulement dire que le MTBF dépasse probablement le tiers du temps observé&nbsp;: un an sans panne indique un MTBF d'au moins quatre mois, à 95&nbsp;% de confiance. Le nombre de pannes par an, ici zéro, se lit plus facilement.</p></details><details><summary>Qu'est-ce qu'un bon MTBF&nbsp;?</summary><p>Il n'y a pas de valeur universelle&nbsp;: tout dépend de l'équipement, de son usage et du coût d'un arrêt. Comparez un équipement à lui-même dans le temps, ou à des équipements identiques suivis avec les mêmes règles.</p></details></div>
+</article>
+</div></section>
+<section class="contact" id="contact" style="padding-block:0"><div class="wrap">
+<div><div class="eyebrow">Contact</div><h2>Lisez le MTBF de vos équipements, mode par mode</h2><p>En 30 minutes, nous vous montrons les indicateurs de fiabilité sur un parc fictif de 112 équipements, puis nous regardons ce que donnerait un pilote sur vos données.</p></div>
+<div class="mail"><span>Écrivez-nous</span><a class="addr" href="mailto:info@summit-reliability.fr">info@summit-reliability.fr</a>
+<div class="row"><button class="btn btn-gold copy" type="button" data-email="info@summit-reliability.fr" data-done="Adresse copiée">Copier l'adresse</button></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Summit RMS est édité par Apex Reliability SRL, Rue Joseph Wauters 11Cb2, Marchin, Belgique · N° d'entreprise&nbsp;: BE 1034.883.201</span><span>© 2026 Apex Reliability · Pas de cookies. Mesure d'audience anonyme avec Plausible, hébergé dans l'UE</span></div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+  var e=b.getAttribute('data-email'),label=b.textContent;
+  function done(){b.textContent=b.getAttribute('data-done');setTimeout(function(){b.textContent=label},2000)}
+  function sel(){var a=b.closest('.mail').querySelector('.addr');var r=document.createRange();r.selectNodeContents(a);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+  try{navigator.clipboard.writeText(e).then(done,sel)}catch(x){sel()}
+})});
+
+(function(){
+  var open=null,hoverable=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function panel(b){return document.getElementById(b.getAttribute('aria-controls'))}
+  function set(b,on){b.setAttribute('aria-expanded',on?'true':'false');panel(b).hidden=!on;if(on){if(open&&open!==b)set(open,false);open=b}else if(open===b)open=null}
+  [].slice.call(document.querySelectorAll('[data-menu]')).forEach(function(b){
+    var w=b.parentNode,t=0,byHover=false;
+    b.addEventListener('click',function(e){e.stopPropagation();var on=b.getAttribute('aria-expanded')==='true';if(on&&byHover){byHover=false;return}byHover=false;set(b,!on)});
+    if(hoverable&&b.hasAttribute('data-hover')){
+      w.addEventListener('mouseenter',function(){clearTimeout(t);if(b.getAttribute('aria-expanded')!=='true'){byHover=true;set(b,true)}});
+      w.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){byHover=false;set(b,false)},200)});
+    }
+    panel(b).addEventListener('click',function(e){if(e.target.closest('a'))set(b,false)});
+  });
+  document.addEventListener('click',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('focusin',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){var b=open;set(b,false);b.focus()}});
+})();
+
+(function(){
+  var wide=matchMedia('(min-width: 981px)');
+  [].forEach.call(document.querySelectorAll('.ar-toc'),function(toc){
+    if(wide.matches)toc.open=true;
+    var links=[].slice.call(toc.querySelectorAll('a')),heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+    function on(){if(!toc.offsetParent)return;var y=innerHeight*.3,k=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top<y)k=i});
+      links.forEach(function(a,i){a.setAttribute('aria-current',i===k?'true':'false')})}
+    addEventListener('scroll',on,{passive:true});on();
+    links.forEach(function(a){a.addEventListener('click',function(){if(!wide.matches)toc.open=false})});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keep your maintenance FMECA up to date · Summit RMS</title>
+<meta name="description" content="Update a maintenance FMECA from work orders: link failures to modes, measure MTBF by mode, sort the gaps and decide. Five steps, with an example.">
+<link rel="canonical" href="https://summit-reliability.fr/en/articles/keep-maintenance-fmeca-up-to-date/">
+<link rel="alternate" hreflang="fr" href="https://summit-reliability.fr/articles/mettre-a-jour-amdec-maintenance/">
+<link rel="alternate" hreflang="en" href="https://summit-reliability.fr/en/articles/keep-maintenance-fmeca-up-to-date/">
+<link rel="alternate" hreflang="x-default" href="https://summit-reliability.fr/articles/mettre-a-jour-amdec-maintenance/">
+<meta property="og:title" content="How to keep your maintenance FMECA up to date with work orders">
+<meta property="og:description" content="Update a maintenance FMECA from work orders: link failures to modes, measure MTBF by mode, sort the gaps and decide. Five steps, with an example.">
+<meta property="og:url" content="https://summit-reliability.fr/en/articles/keep-maintenance-fmeca-up-to-date/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://summit-reliability.fr/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EAF2F4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B2730" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FCC200'/%3E%3Cpath d='M10 48 L20 38 L27 43 L38 19 L46 31 L54 48' stroke='%23004F60' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../../fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(../../../fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(../../../fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../../../fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;src:url(../../../fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../../../fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../../../fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<style>
+/* Layout: teal hero band with product mock, then light sections on a 1160px column; identity Ridgeline (Apex teal + Golden Poppy, IBM Plex) */
+:root{
+  --bg:#F3F7F8; --surface:#FFFFFF; --raised:#E1ECEE; --line:#CFDEE1;
+  --fg:#004F60; --fg2:#1F6E7E; --muted:#3D5F66;
+  --action:#004F60; --on-action:#F3F7F8;
+  --gold:#FCC200; --on-gold:#00303A; --mist:#9CC3CA;
+  --hero:#EAF2F4; --on-hero:#004F60; --on-hero-2:#1F6E7E; --hero-line:#C3D7DB; --hero-em:#004F60;
+  --grid:rgba(0,79,96,.07); --trace:rgba(0,79,96,.42); --trace-2:rgba(0,79,96,.16); --gold-halo:rgba(252,194,0,.4);
+  --band:#004F60; --on-band:#F3F7F8; --on-band-2:#B9D6DB; --band-line:#1F6E7E;
+  --mk-frame:#B9D0D5; --mk-curve:#004F60; --mk-dot:#FCC200;
+  --em-h:.32em; --em-b:.04em; --em-o:.5; --mock-shadow:0 24px 60px -28px rgba(0,79,96,.4);
+  --sans:'IBM Plex Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#071C22; --surface:#0D2A32; --raised:#143843; --line:#24525C;
+  --fg:#E8F1F3; --fg2:#9CC3CA; --muted:#8FB3B9;
+  --action:#4FB3C1; --on-action:#071C22; --mist:#6E949B;
+  --hero:#0B2730; --on-hero:#E8F1F3; --on-hero-2:#9CC3CA; --hero-line:#24525C; --hero-em:#FCC200; --grid:rgba(156,195,202,.06); --trace:rgba(79,179,193,.5); --trace-2:rgba(79,179,193,.2); --gold-halo:rgba(252,194,0,.2);
+  --band:#0B2730; --on-band:#E8F1F3; --on-band-2:#9CC3CA; --band-line:#24525C; --mk-frame:#24525C; --mk-curve:#FCC200; --mk-dot:#F3F7F8;
+  --em-h:3px; --em-b:-.02em; --em-o:.55; --mock-shadow:0 24px 60px -24px rgba(0,0,0,.45); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#071C22; --surface:#0D2A32; --raised:#143843; --line:#24525C;
+  --fg:#E8F1F3; --fg2:#9CC3CA; --muted:#8FB3B9;
+  --action:#4FB3C1; --on-action:#071C22; --mist:#6E949B;
+  --hero:#0B2730; --on-hero:#E8F1F3; --on-hero-2:#9CC3CA; --hero-line:#24525C; --hero-em:#FCC200; --grid:rgba(156,195,202,.06); --trace:rgba(79,179,193,.5); --trace-2:rgba(79,179,193,.2); --gold-halo:rgba(252,194,0,.2);
+  --band:#0B2730; --on-band:#E8F1F3; --on-band-2:#9CC3CA; --band-line:#24525C; --mk-frame:#24525C; --mk-curve:#FCC200; --mk-dot:#F3F7F8;
+  --em-h:3px; --em-b:-.02em; --em-o:.55; --mock-shadow:0 24px 60px -24px rgba(0,0,0,.45); color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-0.02em;line-height:1.15}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s ease, background-color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--on-gold)}
+.btn-ghost{border-color:var(--on-hero-2);color:var(--on-hero)}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.btn-action{background:var(--action);color:var(--on-action)}
+
+/* header + hero */
+.hero{background:var(--hero);color:var(--on-hero)}
+.bar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;background:var(--hero);color:var(--on-hero);border-bottom:1px solid var(--hero-line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:21;background:var(--hero)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.nav .btn .s{display:none}
+section,.hero-grid{scroll-margin-top:76px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--on-hero)}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{font-size:21px;letter-spacing:-.02em}
+.brand svg rect{stroke:var(--mk-frame)}.brand svg path{stroke:var(--mk-curve)}.brand svg circle{fill:var(--mk-dot)}
+.brand span{font-family:var(--mono);font-size:12px;letter-spacing:.35em;color:var(--on-hero-2);margin-left:2px}
+.nav{display:flex;align-items:center;gap:26px;font-size:15px}
+.nav a{text-decoration:none;color:var(--on-hero-2)}
+.nav a:hover{color:var(--on-hero)}
+.nav .btn{min-height:40px;padding:8px 16px;font-size:15px}
+.lang{font-family:var(--mono);font-size:13px;letter-spacing:.1em;border:1px solid var(--hero-line);border-radius:6px;padding:5px 9px;background:transparent;color:var(--on-hero);cursor:pointer;text-decoration:none}
+.nav .links{display:contents}
+.nav a.btn-gold{color:var(--on-gold)}
+@media (max-width:860px){.nav .links{display:none}}
+@media (max-width:520px){.nav .btn .l{display:none}.nav .btn .s{display:inline}.nav{gap:10px}.brand b{font-size:19px}.brand svg{width:34px;height:34px}}
+@media (max-width:380px){.nav{gap:6px}.nav .btn{padding-inline:12px}.top{gap:10px}}
+@media (max-width:345px){.brand span{display:none}}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:64px 92px}
+.hero h1{font-size:clamp(2.05rem,4.1vw,3.35rem);font-weight:700;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--hero-em)}
+.hero .eyebrow{color:var(--on-hero-2)}
+.lead{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--on-hero-2);margin-top:22px;max-width:56ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.sectors{margin-top:30px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--on-hero-2)}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:28px 64px}}
+
+/* product mock */
+.mock{background:var(--surface);color:var(--fg);border-radius:14px;padding:22px;box-shadow:var(--mock-shadow);border:1px solid var(--line)}
+.mock-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.mock-h b{font-size:16px}
+.mock-h span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:12px 12px;align-items:center;font-size:14px}
+.bars .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:10px;border-radius:5px;background:var(--raised);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:var(--action)}
+.bars .s{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.queue{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.queue .q{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.queue .q b{font-family:var(--mono);font-weight:500;color:var(--fg2)}
+.ot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--raised);border-radius:8px;padding:10px 12px;font-size:14px}
+.ot code{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.ot .t{flex:1 1 12em;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--on-gold);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+
+/* sections */
+section{padding-block:88px}
+.sec-head{display:flex;flex-direction:column;gap:14px;max-width:46rem}
+.sec-head h2{font-size:clamp(1.7rem,3vw,2.4rem)}
+.sec-head p{color:var(--muted);font-size:1.08rem}
+.constats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}
+.constat{border-top:2px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
+.constat h3{font-size:1.15rem}
+.constat p{color:var(--muted);font-size:16px}
+.loop-h{margin-top:72px;display:flex;flex-direction:column;gap:8px}
+.loop-h h3{font-size:1.45rem}
+.loop-h p{color:var(--muted)}
+.loop{display:flex;gap:10px;align-items:stretch;margin-top:26px}
+.step{flex:1 1 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.step .where{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--fg2);background:var(--raised);border-radius:5px;padding:2px 8px}
+.step.cmms .where{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.step h4{margin:0;font-size:1.02rem;line-height:1.3}
+.step p{font-size:14.5px;color:var(--muted);line-height:1.5}
+.arr{flex:none;align-self:center;color:var(--fg2);width:22px;height:22px}
+.return{margin-top:10px;display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:12px;padding:14px 18px;color:var(--muted);font-size:15px}
+.return svg{flex:none;width:22px;height:22px;color:var(--fg2)}
+@media (max-width:860px){.constats{grid-template-columns:minmax(0,1fr)}.loop{flex-direction:column}.arr{transform:rotate(90deg)}}
+
+.alt{background:var(--surface);border-block:1px solid var(--line)}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.feat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.feat .tag{align-self:flex-start;font-family:var(--mono);font-size:12.5px;color:var(--fg2);background:var(--raised);border-radius:6px;padding:3px 9px}
+.feat h3{font-size:1.18rem}
+.feat p{color:var(--muted);font-size:16px}
+.feat.wide{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.feat.wide .txt{display:flex;flex-direction:column;gap:12px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini > div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.mini span{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.mini .track{height:8px}
+.feat.link{position:relative}
+.feat.link h3 a{color:inherit;text-decoration:none}
+.feat.link h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.feat.link h3 a:focus-visible{outline:none}
+.feat.link:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.feat .more{margin-top:auto;padding-top:2px;font-size:15px;font-weight:600;color:var(--fg2)}
+.feat.wide .more{margin-top:2px}
+.feat.link:hover h3{color:var(--fg2)}
+@media (max-width:980px){.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.features{grid-template-columns:minmax(0,1fr)}.feat.wide{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
+.offer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.offer h3{font-size:1.2rem}
+.offer ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.offer li{position:relative;padding-left:22px;color:var(--muted);font-size:16px}
+.offer li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--gold)}
+@media (max-width:760px){.offers{grid-template-columns:minmax(0,1fr)}}
+.pilot{margin-top:20px;background:var(--band);color:var(--on-band);border-radius:16px;padding:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.pilot h3{font-size:1.55rem}
+.pilot p{color:var(--on-band-2);margin-top:10px}
+.pilot .btn{margin-top:22px}
+.pilot ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.pilot li{counter-increment:s;border-top:2px solid var(--band-line);padding-top:12px;font-size:15px;line-height:1.45}
+.pilot li::before{content:counter(s, decimal-leading-zero);display:block;font-family:var(--mono);color:var(--gold);font-size:14px;margin-bottom:6px}
+@media (max-width:860px){.pilot{grid-template-columns:minmax(0,1fr);padding:26px}.pilot ol{grid-template-columns:minmax(0,1fr)}}
+
+.trust{background:var(--raised)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-block:26px}
+.trust div{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
+.trust svg{flex:none;width:20px;height:20px;color:var(--fg2)}
+@media (max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.trust .wrap{grid-template-columns:minmax(0,1fr)}}
+
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.about .body{display:flex;flex-direction:column;gap:14px;color:var(--muted);max-width:62ch}
+.about .sign{font-family:var(--mono);font-size:13px;color:var(--fg2);letter-spacing:.04em}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+.contact{background:var(--band);color:var(--on-band)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:80px}
+.contact .eyebrow{color:var(--on-band-2)}
+.contact h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-top:14px}
+.contact p{color:var(--on-band-2);margin-top:14px;max-width:52ch}
+.mail{background:rgba(255,255,255,.05);border:1px solid var(--band-line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.mail span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-band-2)}
+.mail a.addr{font-family:var(--mono);font-size:clamp(1rem,2.2vw,1.25rem);color:var(--on-band);word-break:break-all;user-select:all}
+.mail .row{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr);padding-block:60px}}
+footer{padding-block:28px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* ---------- motion: one staged load sequence in the hero, read like an instrument powering up ---------- */
+@property --v{syntax:'<integer>';initial-value:0;inherits:false}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 75%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 75%,transparent 100%)}
+.trace{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;z-index:-1;pointer-events:none;overflow:visible}
+/* the trace is revealed with a clip, not a stroke dash: dashes break when the line is stretched across very wide screens */
+.trace path{fill:none;stroke:var(--trace);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.trace path.ghost{stroke:var(--trace-2);stroke-width:1.5}
+.peak{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold);z-index:-1;pointer-events:none}
+.peak::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0}
+.hero .brand svg path{stroke-dasharray:1;stroke-dashoffset:0}
+
+.mock .s{counter-reset:v var(--v);--v:var(--to)}
+.mock .s::after{content:counter(v)}
+.hero h1 em{position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:var(--em-b);height:var(--em-h);border-radius:2px;background:var(--gold);opacity:var(--em-o);transform-origin:left center;z-index:-1}
+.chip{position:relative}
+.chip::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--gold);opacity:0}
+
+@media (prefers-reduced-motion: no-preference){
+  .rv{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .top{animation:fade .5s ease-out both}
+  .hero .brand svg path{animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
+  .hero h1{animation:rise .8s cubic-bezier(.2,.7,.2,1) both,wipe .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .hero h1 em{animation:signal .5s 1.35s ease-out both}
+  .hero h1 em::after{animation:sweep .6s 1.45s cubic-bezier(.6,0,.2,1) both}
+  .trace{animation:reveal 2s .2s cubic-bezier(.45,0,.2,1) both}
+  .peak{animation:pop .4s 1.9s cubic-bezier(.3,1.6,.5,1) both}
+  .peak::after{animation:ring 1.4s 2.1s ease-out 2}
+  .mock{animation:lift .9s .35s cubic-bezier(.2,.7,.2,1) both}
+  .track i{animation:fill 1s cubic-bezier(.25,.8,.25,1) both;animation-delay:var(--d,0ms)}
+  .mock .s{animation:count 1s cubic-bezier(.25,.8,.25,1) both;animation-delay:var(--d,0ms)}
+  .queue{animation:rise .6s 1.55s cubic-bezier(.2,.7,.2,1) both}
+  .chip{animation:snap .45s 2.05s cubic-bezier(.3,1.6,.5,1) both}
+  .chip::after{animation:ring 1s 2.4s ease-out 1}
+  /* micro-interactions, kept quiet */
+  html{scroll-behavior:smooth}
+}
+@media (max-width:900px){.peak{display:none}.trace{opacity:.6}}
+
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .feat,.offer,.step{transition:border-color .2s ease,transform .2s ease}
+  .feat:hover,.offer:hover,.step:hover{border-color:var(--fg2);transform:translateY(-2px)}
+  .btn-gold:hover{box-shadow:0 0 0 4px var(--gold-halo)}
+}
+@media (hover:none){.btn:hover{transform:none}}
+/* section focus: the section you are reading is lit, the ones before and after recede (driven by FOCUS_JS) */
+@media (prefers-reduced-motion: no-preference){
+  .io-focus .focus{transition:opacity .7s ease,filter .7s ease;opacity:.28;filter:saturate(.3)}
+  .io-focus .focus.in{opacity:1;filter:none}
+}
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding-block:60px}
+  .hero-grid{padding-block:28px 60px}
+  .ctas .btn{flex:1 1 100%}
+  .lead{margin-top:18px}
+  .mock{padding:18px}
+  .bars{grid-template-columns:minmax(0,8.2em) minmax(0,1fr) 2em;gap:10px}
+  .constats{gap:22px;margin-top:32px}
+  .loop-h{margin-top:52px}
+  .features,.offers{margin-top:32px}
+  .feat,.offer{padding:22px}
+  .pilot{padding:22px}
+  .contact .wrap{padding-block:52px}
+  .mail .row .btn{flex:1 1 100%}
+  footer .wrap{flex-direction:column}
+}
+
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -20% 0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes reveal{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px -12px -12px -12px)}}
+@keyframes signal{from{color:var(--on-hero)}}
+@keyframes sweep{from{transform:scaleX(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(28px) scale(.98)}}
+@keyframes fill{from{width:0}}
+@keyframes count{from{--v:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes snap{from{transform:scale(.55);opacity:0}}
+@keyframes ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* header menu: modules dropdown (desktop) and menu sheet (phones), driven by MENU_JS */
+.mm{position:relative;display:inline-flex}
+.mm-b{display:inline-flex;align-items:center;gap:6px;font:inherit;color:var(--on-hero-2);background:none;border:0;padding:0;cursor:pointer}
+.mm-b:hover,.mm-b[aria-expanded="true"]{color:var(--on-hero)}
+.mm-b .chev{width:12px;height:12px;transition:transform .2s ease}
+.mm-b[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.mm-p{position:absolute;top:calc(100% + 23px);left:50%;transform:translateX(-50%);width:410px;background:var(--hero);border:1px solid var(--hero-line);border-radius:14px;box-shadow:0 22px 48px rgba(0,32,40,.22);padding:8px;z-index:30;animation:mm-in .16s ease-out}
+.mm-p[hidden],.mnav-p[hidden]{display:none}
+@keyframes mm-in{from{opacity:0;margin-top:-4px}to{opacity:1;margin-top:0}}
+.mm-h{margin:8px 10px 4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-hero-2)}
+.mm-list{list-style:none;margin:0;padding:0}
+.nav .mm-list a{display:flex;gap:12px;align-items:baseline;padding:10px;border-radius:10px;text-decoration:none;color:var(--on-hero)}
+.nav .mm-list a:hover,.nav .mm-list a:focus-visible{background:var(--hero-line);outline:none}
+.nav .mm-list a{position:relative}
+.nav .mm-list a[aria-current]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:var(--gold)}
+.mm-list .n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--on-hero-2);flex:none;min-width:1.7em}
+.mm-list .t b{display:block;text-wrap:balance;font-weight:600;font-size:15px;line-height:1.3}
+.mm-list .t small{display:block;font-size:13.5px;line-height:1.35;color:var(--on-hero-2);margin-top:2px}
+.nav .mm-all{display:block;margin:6px 2px 2px;padding:11px 10px 8px;border-top:1px solid var(--hero-line);font-size:14px;color:var(--on-hero-2)}
+.nav .mm-all:hover{color:var(--on-hero)}
+.mnav{display:none}
+.mnav-b{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--hero-line);border-radius:8px;background:transparent;color:var(--on-hero);cursor:pointer;padding:0}
+.mnav-b svg{width:20px;height:20px}
+.mnav-b .x,.mnav-b[aria-expanded="true"] .l{display:none}
+.mnav-b[aria-expanded="true"] .x{display:block}
+.mnav-p{position:absolute;left:0;right:0;top:100%;background:var(--hero);border-bottom:1px solid var(--hero-line);box-shadow:0 22px 36px rgba(0,32,40,.22);max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;padding:6px 0 14px;animation:mm-in .16s ease-out}
+.mnav-l{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--hero-line);list-style:none}
+.nav .mnav-l a{display:block;padding:10px;color:var(--on-hero);font-size:16px}
+.mnav .mm-h{margin-inline:10px}
+.mnav-a{margin-top:8px;padding-top:6px;border-top:1px solid var(--hero-line)}
+@media (max-width:860px){.mnav{display:block}}
+@media (prefers-reduced-motion: reduce){.mm-p,.mnav-p{animation:none}.mm-b .chev{transition:none}}
+
+/* ---------- module pages: same hero band and sections as the home page, plus a module rail, numbered steps, a detail visual, data list, loop and FAQ ---------- */
+:root{--r1:#E6EFF1;--r2:#C7DCE0;--r3:#FBE3A0;--r4:#F6CB4D;--on-r:#00303A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--r1:#12333D;--r2:#1B4752;--r3:#4A4115;--r4:#7A6210;--on-r:#E8F1F3}}
+:root[data-theme="dark"]{--r1:#12333D;--r2:#1B4752;--r3:#4A4115;--r4:#7A6210;--on-r:#E8F1F3}
+.mp-rail{border-bottom:1px solid var(--hero-line)}
+.mp-rail ol{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mp-rail ol::-webkit-scrollbar{display:none}
+.mp-rail li{flex:1 0 auto}
+.mp-rail a{display:flex;align-items:baseline;gap:9px;padding:13px 12px 12px;text-decoration:none;color:var(--on-hero-2);font-size:14.5px;white-space:nowrap;border-bottom:3px solid transparent}
+.mp-rail a b{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.06em}
+.mp-rail a:hover{color:var(--on-hero)}
+.mp-rail a[aria-current]{color:var(--on-hero);font-weight:600;border-bottom-color:var(--gold)}
+.hero-grid.mp-hero{padding-block:40px 84px}
+.mp-hero h1{font-size:clamp(1.95rem,3.7vw,3.05rem)}
+.mp-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--on-hero-2)}
+.mp-crumb a{color:var(--on-hero-2);text-decoration:none}
+.mp-crumb a:hover{color:var(--on-hero);text-decoration:underline}
+.mp-crumb [aria-current]{color:var(--on-hero)}
+.mp-crumb .sep{opacity:.5}
+.mp-hero .eyebrow{margin-top:22px}
+
+.mp-steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:24px;counter-reset:st}
+.mp-steps li{counter-increment:st;position:relative;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.mp-steps li::before{content:counter(st,decimal-leading-zero);font-family:var(--mono);font-size:14px;color:var(--fg2);letter-spacing:.06em}
+.mp-steps li::after{content:"";position:absolute;top:-2px;left:0;width:40px;height:3px;border-radius:2px;background:var(--gold)}
+.mp-steps h3{font-size:1.12rem}
+.mp-steps p{color:var(--muted);font-size:16px}
+
+.mp-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.mp-detail .txt{display:flex;flex-direction:column;gap:16px}
+.mp-detail h2{font-size:clamp(1.6rem,2.8vw,2.25rem)}
+.mp-detail .txt > p{color:var(--muted);font-size:1.06rem}
+.mp-points{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.mp-points li{position:relative;padding-left:24px;color:var(--muted);font-size:16px}
+.mp-points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.mp-points b{color:var(--fg);font-weight:600}
+.mp-vis{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--mock-shadow)}
+.mp-vis-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+.mp-vis-h b{font-size:16px}
+.mp-vis-h b{min-width:0}
+.mp-vis-h span{flex:none;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.mp-split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.mp-data{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.mp-data li{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;padding:15px 18px;border-top:1px solid var(--line)}
+.mp-data li:first-child{border-top:0}
+.mp-data .d{min-width:0}
+.mp-data .d b{display:block;font-weight:600;font-size:16px}
+.mp-data .d span{display:block;color:var(--muted);font-size:14.5px;line-height:1.45;margin-top:2px}
+.src{flex:none;font-family:var(--mono);font-size:12px;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.src.imp{background:var(--raised);color:var(--fg2)}
+.src.inp{border:1px dashed var(--line);color:var(--muted)}
+.src.calc{background:var(--action);color:var(--on-action)}
+.mp-read a{color:var(--fg2);font-weight:600;text-underline-offset:3px}
+.mp-read a:hover{color:var(--fg)}
+.mp-note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;padding:14px 16px;font-size:15px;line-height:1.5}
+.mp-note svg{flex:none;width:20px;height:20px;color:var(--fg2);margin-top:1px}
+
+.mp-flow{display:flex;gap:10px;align-items:stretch;margin-top:40px}
+.mp-flow .node{flex:1 1 0;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--fg)}
+.mp-flow .node .where{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--fg2);background:var(--raised);border-radius:5px;padding:2px 8px}
+.mp-flow .node.cmms .where{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.mp-flow .node b{font-size:1.06rem;line-height:1.3}
+.mp-flow .node p{font-size:15px;color:var(--muted);line-height:1.5}
+.mp-flow .node.cur{background:var(--band);border-color:var(--band);color:var(--on-band)}
+.mp-flow .node.cur .where{background:var(--gold);color:var(--on-gold)}
+.mp-flow .node.cur p{color:var(--on-band-2)}
+.mp-flow .node .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--fg2)}
+
+.mp-faq details{border-top:1px solid var(--line)}
+.mp-faq details:last-child{border-bottom:1px solid var(--line)}
+.mp-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:18px;align-items:center;padding:18px 0;font-weight:600;font-size:1.05rem;line-height:1.4}
+.mp-faq summary::-webkit-details-marker{display:none}
+.mp-faq summary::after{content:"";flex:none;width:10px;height:10px;margin-right:7px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+.mp-faq details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.mp-faq details p{padding:0 0 20px;color:var(--muted);max-width:64ch}
+.mp-faq summary:hover{color:var(--fg2)}
+
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .mp-flow a.node{transition:border-color .2s ease,transform .2s ease}
+  .mp-flow a.node:hover{border-color:var(--fg2);transform:translateY(-2px)}
+}
+@media (max-width:980px){.mp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.mp-detail,.mp-split{grid-template-columns:minmax(0,1fr);gap:32px}.mp-detail .mp-vis{order:2}}
+@media (max-width:860px){.mp-flow{flex-direction:column}.mp-flow .arr{transform:rotate(90deg)}
+  .mp-rail ol{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
+@media (max-width:640px){
+  .hero-grid.mp-hero{padding-block:24px 56px}
+  .mp-steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:32px}
+  .mp-vis{padding:16px}
+  .mp-data li{flex-wrap:wrap}
+  .mp-flow{margin-top:28px}
+}
+
+/* ---------- article pages: hero band without mock, then a reading column with a sticky contents list ---------- */
+.ar-hero{max-width:52rem;padding-block:40px 72px}
+.ar-hero h1{font-size:clamp(1.95rem,3.6vw,2.9rem);margin-top:14px}
+.ar-hero .eyebrow{margin-top:22px}
+.ar-meta{margin-top:22px;font-family:var(--mono);font-size:13px;color:var(--on-hero-2)}
+.ar-main{padding-block:64px 88px}
+.ar-grid{display:grid;grid-template-columns:230px minmax(0,46rem);gap:64px;align-items:start;justify-content:center}
+.ar-toc{position:sticky;top:96px;font-size:14.5px}
+.ar-toc summary{list-style:none;font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2);padding-bottom:10px;pointer-events:none}
+.ar-toc summary::-webkit-details-marker{display:none}
+.ar-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.ar-toc a{display:block;padding:7px 0 7px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;line-height:1.4}
+.ar-toc a:hover{color:var(--fg);border-left-color:var(--mist)}
+.ar-toc a[aria-current="true"]{color:var(--fg);border-left-color:var(--gold);font-weight:600}
+.ar-body{font-size:17.5px;line-height:1.7;min-width:0}
+.ar-body h2{font-size:clamp(1.4rem,2.3vw,1.8rem);margin-top:56px;scroll-margin-top:88px}
+.ar-body > h2:first-child{margin-top:0}
+.ar-body p{margin-top:16px}
+.ar-body a:not(.btn){color:var(--fg2);text-underline-offset:3px}
+.ar-body a:not(.btn):hover{color:var(--fg)}
+.ar-body strong{font-weight:600}
+.ar-formula{margin:22px 0 6px;padding:16px 20px;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;font-family:var(--mono);font-size:16px;color:var(--fg);overflow-wrap:anywhere}
+.ar-code{margin:18px 0 6px;padding:14px 18px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-family:var(--mono);font-size:15px;overflow-x:auto}
+.ar-code code{font-family:inherit}
+.ar-fig{margin:24px 0 8px;overflow-x:auto}
+.ar-fig table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15.5px;line-height:1.45}
+.ar-fig th,.ar-fig td{padding:12px 16px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.ar-fig thead th{border-top:0;background:var(--raised);font-weight:600;color:var(--fg)}
+.ar-fig td{color:var(--muted)}
+.ar-fig td:first-child{color:var(--fg);font-weight:600}
+.ar-fig .n{text-align:right;white-space:nowrap}
+.ar-fig td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.ar-fig table.narrow{width:auto;min-width:min(100%,30rem)}
+.ar-fig figcaption{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.ar-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.ar-list li{position:relative;padding-left:24px}
+.ar-list li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.ar-box{margin-top:56px;padding:28px 30px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--mock-shadow)}
+.ar-box .tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.ar-box h2{margin-top:10px;scroll-margin-top:88px}
+.ar-box p{color:var(--muted);font-size:16.5px}
+.ar-box .btn{margin-top:22px}
+.ar-faq{margin-top:56px}
+.ar-faq h2{margin-bottom:18px}
+@media (max-width:980px){
+  .ar-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  .ar-toc{position:static;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px}
+  .ar-toc summary{pointer-events:auto;cursor:pointer;padding-bottom:0;display:flex;justify-content:space-between;align-items:center}
+  .ar-toc summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+  .ar-toc[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  .ar-toc[open] ol{margin-top:12px}
+}
+@media (max-width:640px){
+  .ar-hero{padding-block:24px 52px}
+  .ar-main{padding-block:36px 64px}
+  .ar-body{font-size:17px}
+  .ar-box{padding:22px 20px}
+  .ar-fig table{font-size:14.5px}
+  .ar-fig th,.ar-fig td{padding:10px 9px}
+  .ar-fig .wide th,.ar-fig .wide td{padding:10px 6px}
+  .ar-fig .wide{font-size:13.5px}
+  .ar-formula{font-size:15px;padding:14px 16px}
+}
+</style>
+<meta property="article:published_time" content="2027-01-01">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to keep your maintenance FMECA up to date with work orders", "description": "Update a maintenance FMECA from work orders: link failures to modes, measure MTBF by mode, sort the gaps and decide. Five steps, with an example.", "inLanguage": "en", "mainEntityOfPage": "https://summit-reliability.fr/en/articles/keep-maintenance-fmeca-up-to-date/", "datePublished": "2027-01-01", "image": "https://summit-reliability.fr/og-en.png", "author": {"@type": "Organization", "name": "Summit RMS", "url": "https://summit-reliability.fr/"}, "publisher": {"@type": "Organization", "name": "Apex Reliability", "url": "https://summit-reliability.fr/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How often should a maintenance FMECA be updated?", "acceptedAnswer": {"@type": "Answer", "text": "As failures come in for occurrence, after every modification for severity and detection, with a full read-through once a year for critical assets. Waiting five years means redoing everything at once."}}, {"@type": "Question", "name": "What is a dynamic FMECA?", "acceptedAnswer": {"@type": "Answer", "text": "An FMECA connected to failure history. Each failure mode shows the measured MTBF next to the one the workshop assumed. The analysis remains yours, but you can see where it no longer matches the field."}}, {"@type": "Question", "name": "Is a maintenance FMECA the same as a product FMECA?", "acceptedAnswer": {"@type": "Answer", "text": "The method is similar, the subject is not. A maintenance FMECA, also called a machinery FMECA, covers the failures of assets in service. A product FMECA is done at the design stage. This article covers the first."}}]}</script>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-k0SbRQ9Yq7ojhjcNcQBTv.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<header class="bar"><div class="wrap top"><a class="brand" href="../../../en/" aria-label="Summit RMS, Home"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="10" stroke="#1F6E7E" stroke-width="2"/><path pathLength="1" d="M8 50 L19 39 L26 44 L38 18 L46 31 L56 50" stroke="#FCC200" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="18" r="4" fill="#F3F7F8"/></svg><b>Summit</b><span>RMS</span></a>
+<nav class="nav"><span class="links"><a href="../../../en/#concept">Concept</a><span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="mm-d">Features<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mm-p" id="mm-d" hidden><p class="mm-h">The 5 modules</p><ul class="mm-list"><li><a href="../../../en/modules/work-order-review/"><span class="n">01</span><span class="t"><b>Work order review</b><small>Every failure linked to the right failure mode</small></span></a></li><li><a href="../../../en/modules/dynamic-fmeca/"><span class="n">02</span><span class="t"><b>Dynamic FMECA</b><small>Each mode's real MTBF against its rating</small></span></a></li><li><a href="../../../en/modules/maintenance-plan-and-spares/"><span class="n">03</span><span class="t"><b>Actions from the FMECA</b><small>Plan and stock adjusted, effectiveness measured</small></span></a></li><li><a href="../../../en/modules/mtbf-mttr-indicators/"><span class="n">04</span><span class="t"><b>Reliability indicators</b><small>MTBF and MTTR for every asset</small></span></a></li><li><a href="../../../en/modules/asset-prioritization/"><span class="n">05</span><span class="t"><b>Prioritization view</b><small>Your assets ranked by risk</small></span></a></li></ul><a class="mm-all" href="../../../en/#fonctionnalites">Overview of all features →</a></div></span><a href="../../../en/#offre">Offer</a><span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="mm-a">Articles<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mm-p" id="mm-a" hidden><p class="mm-h">Latest articles</p><ul class="mm-list"><li><a href="../../../en/articles/keep-maintenance-fmeca-up-to-date/" aria-current="page"><span class="t"><b>How to keep your maintenance FMECA up to date with work orders</b><small>FMECA · 1 January 2027</small></span></a></li><li><a href="../../../en/articles/cmms-failure-codes/"><span class="t"><b>Failure codes in the CMMS: how many, and which ones?</b><small>Work orders · 1 January 2027</small></span></a></li><li><a href="../../../en/articles/calculate-mtbf-mttr/"><span class="t"><b>How to calculate MTBF and MTTR, with a worked example</b><small>Indicators · 1 January 2027</small></span></a></li></ul><a class="mm-all" href="../../../en/articles/">All articles →</a></div></span></span><a class="btn btn-gold" href="#contact"><span class="l">Book a demo</span><span class="s">Demo</span></a><a class="lang" href="../../../articles/mettre-a-jour-amdec-maintenance/" hreflang="fr" lang="fr" title="Version française">FR</a><span class="mnav"><button type="button" class="mnav-b" data-menu aria-expanded="false" aria-controls="mm-m" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="l" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="x" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></svg></button><div class="mnav-p" id="mm-m" hidden><div class="wrap"><ul class="mnav-l"><li><a href="../../../en/#concept">Concept</a></li><li><a href="../../../en/#offre">Offer</a></li><li><a href="../../../en/articles/">Articles</a></li></ul><p class="mm-h">The 5 modules</p><ul class="mm-list"><li><a href="../../../en/modules/work-order-review/"><span class="n">01</span><span class="t"><b>Work order review</b><small>Every failure linked to the right failure mode</small></span></a></li><li><a href="../../../en/modules/dynamic-fmeca/"><span class="n">02</span><span class="t"><b>Dynamic FMECA</b><small>Each mode's real MTBF against its rating</small></span></a></li><li><a href="../../../en/modules/maintenance-plan-and-spares/"><span class="n">03</span><span class="t"><b>Actions from the FMECA</b><small>Plan and stock adjusted, effectiveness measured</small></span></a></li><li><a href="../../../en/modules/mtbf-mttr-indicators/"><span class="n">04</span><span class="t"><b>Reliability indicators</b><small>MTBF and MTTR for every asset</small></span></a></li><li><a href="../../../en/modules/asset-prioritization/"><span class="n">05</span><span class="t"><b>Prioritization view</b><small>Your assets ranked by risk</small></span></a></li></ul><a class="mm-all" href="../../../en/#fonctionnalites">Overview of all features →</a><div class="mnav-a"><p class="mm-h">Latest articles</p><ul class="mm-list"><li><a href="../../../en/articles/keep-maintenance-fmeca-up-to-date/" aria-current="page"><span class="t"><b>How to keep your maintenance FMECA up to date with work orders</b><small>FMECA · 1 January 2027</small></span></a></li><li><a href="../../../en/articles/cmms-failure-codes/"><span class="t"><b>Failure codes in the CMMS: how many, and which ones?</b><small>Work orders · 1 January 2027</small></span></a></li><li><a href="../../../en/articles/calculate-mtbf-mttr/"><span class="t"><b>How to calculate MTBF and MTTR, with a worked example</b><small>Indicators · 1 January 2027</small></span></a></li></ul><a class="mm-all" href="../../../en/articles/">All articles →</a></div></div></div></span></nav></div></header>
+<div class="hero mp">
+<div class="wrap"><div class="ar-hero">
+<nav class="mp-crumb rv" aria-label="Breadcrumb"><a href="../../../en/">Home</a><span class="sep" aria-hidden="true">/</span><a href="../../../en/articles/">Articles</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Updating the FMECA</span></nav>
+<div class="eyebrow rv" style="--d:120ms">Article · FMECA</div>
+<h1 class="rv" style="--d:220ms">How to keep your maintenance FMECA up to date with work orders</h1>
+<p class="lead rv" style="--d:420ms">An FMECA is right on the day of the workshop. After that the asset keeps failing, the maintenance plan changes, and the file stays the same. Your work orders already hold what you need to correct it. Here is how to do it in five steps, without rating everything again.</p>
+<p class="ar-meta rv" style="--d:520ms"><time datetime="2027-01-01">1 January 2027</time> · 5 min read</p>
+</div></div></div>
+<main>
+<section class="ar-main"><div class="wrap ar-grid">
+<details class="ar-toc"><summary>Contents</summary><nav aria-label="Article contents"><ol><li><a href="#ageing">Why an FMECA goes out of date</a></li><li><a href="#step-1">Step 1: choose the assets to start with</a></li><li><a href="#step-2">Step 2: link each failure to a mode</a></li><li><a href="#step-3">Step 3: measure the MTBF of each mode</a></li><li><a href="#step-4">Step 4: keep the gaps that mean something</a></li><li><a href="#step-5">Step 5: decide, mode by mode</a></li><li><a href="#pace">A pace you can keep</a></li><li><a href="#summit-rms">With Summit RMS</a></li><li><a href="#faq">FAQ</a></li></ol></nav></details>
+<article class="ar-body">
+<h2 id="ageing">Why an FMECA goes out of date</h2><p>In a maintenance FMECA, three ratings make up the criticality of a failure mode: severity, occurrence and detection. The workshop sets them by expert judgment, for lack of anything better. They do not age at the same pace.</p><figure class="ar-fig"><table><thead><tr><th scope="col">Rating</th><th scope="col">What changes it</th><th scope="col">Where to read it</th></tr></thead><tbody><tr><td>Severity</td><td>A change to the asset, the process or the backup</td><td>Modification files</td></tr><tr><td>Occurrence</td><td>Actual failures</td><td>Work orders</td></tr><tr><td>Detection</td><td>An inspection or monitoring added, or stopped</td><td>Maintenance plan</td></tr></tbody></table><figcaption>The three ratings of a maintenance FMECA and what makes them change.</figcaption></figure><p>So occurrence is the first to become wrong, and the only one that failure history corrects directly. The other drift is harder to see: new modes appear in the field and never make it into the analysis.</p><h2 id="step-1">Step 1: choose the assets to start with</h2><p>Don't redo everything. Start with five to ten assets: those that cost the most when they stop, and those that come up most often in work orders. Ten FMECAs kept up to date are worth more than a hundred that nobody opens.</p><h2 id="step-2">Step 2: link each failure to a mode</h2><p>Take the corrective work orders of the last 12 to 24 months and sort each one into one of these three cases:</p><ul class="ar-list"><li><strong>The mode exists in the FMECA.</strong> Link the failure to it.</li><li><strong>The mode does not exist.</strong> Add it, with its cause and effect. That is already an update, and often the most useful one.</li><li><strong>It is not a failure.</strong> An adjustment, an improvement, a nice-to-have request: leave it out, it would distort the measurement.</li></ul><p>This takes time the first time round, because the mode is rarely recorded at closure. A <a href="../../../en/articles/cmms-failure-codes/">short list of failure codes</a> makes it lighter from then on.</p><h2 id="step-3">Step 3: measure the MTBF of each mode</h2><p>The MTBF of a mode is the operating time observed, divided by the number of failures linked to that mode:</p><p class="ar-formula">MTBF of the mode = operating time ÷ failures of the mode</p><p>Compare it with the MTBF the FMECA assumes. If your rating scale does not express occurrence as an MTBF, translate each level into a duration, such as "once every two years". Here is one pump watched for 24 months, with downtime ignored to keep round figures:</p><figure class="ar-fig"><table class="wide"><thead><tr><th scope="col">Mode</th><th scope="col" class="n">Entered</th><th scope="col" class="n">Failures</th><th scope="col" class="n">Measured</th><th scope="col" class="n">Gap</th></tr></thead><tbody><tr><td>Bearing wear</td><td class="n">24</td><td class="n">4</td><td class="n">6</td><td class="n">4×</td></tr><tr><td>Seal leak</td><td class="n">12</td><td class="n">2</td><td class="n">12</td><td class="n">none</td></tr><tr><td>Strainer clogging</td><td class="n">12</td><td class="n">3</td><td class="n">8</td><td class="n">1.5×</td></tr><tr><td>Coupling break</td><td class="n">6</td><td class="n">1</td><td class="n">24</td><td class="n">4×</td></tr></tbody></table><figcaption>Fictional pump, 24 months of history. Entered and measured MTBF in months; the gap is their ratio, in either direction.</figcaption></figure><h2 id="step-4">Step 4: keep the gaps that mean something</h2><p>Two filters are enough: a gap of 2× or more, and at least three failures. Only one mode is left here, bearing wear.</p><p>The coupling shows the same gap, but on a single failure. One failure in 24 months is compatible with an MTBF of 5 months as well as nearly 40 years, so it does not contradict the workshop's 6 months. For the bearing, four failures put the MTBF between 3 and 18 months, with 90% confidence, and the 24 months entered fall outside. The article on <a href="../../../en/articles/calculate-mtbf-mttr/">calculating MTBF</a> gives the formula for this range.</p><p>What about a mode with no failure at all? You need to have watched it for about three times the entered MTBF before calling the workshop pessimistic. Also check that the preventive work in place is not what prevents the failure: spacing out the visit would then bring the problem back.</p><h2 id="step-5">Step 5: decide, mode by mode</h2><p>A confirmed gap needs a decision, taken by the reliability engineer with the people who do the repairs. There are three options:</p><ul class="ar-list"><li><strong>Revise the occurrence.</strong> On an example scale with five levels, the bearing goes from 2 to 4. With a severity of 4 and a detection of 3, criticality goes from 24 to 48.</li><li><strong>Act on the cause.</strong> Lubrication, alignment, bearing selection: an action aimed at this mode, with its start date. You will then know whether failures went down.</li><li><strong>Change nothing, and write it down.</strong> A run of failures caused by a faulty batch of parts does not justify a new rating. Record the reason and the date.</li></ul><p>Revising the rating does not replace acting: the FMECA becomes right, but the pump still fails just as often.</p><h2 id="pace">A pace you can keep</h2><ul class="ar-list"><li><strong>Every week.</strong> Link new failures to their mode, while the technicians still remember them.</li><li><strong>Every month.</strong> Go through the modes whose gap reaches 2×.</li><li><strong>After every modification.</strong> Review severity and detection for the asset concerned.</li><li><strong>Once a year.</strong> Read through the whole FMECA of your critical assets, including the modes added.</li></ul><aside class="ar-box" aria-labelledby="summit-rms"><span class="tag">Summit RMS</span><h2 id="summit-rms">With Summit RMS</h2><p>Each failure from your work orders goes through a "to review" queue, where you link it to a failure mode. A mode missing from the FMECA can be created from that queue. Summit RMS then compares the measured MTBF of each mode with the entered MTBF, and gathers the gaps of 2× or more in a dedicated window. Below 3 failures, the measurement is shown dimmed.</p><p>The rating never changes on its own. You decide from the mode: revise the rating, create an action or adjust the maintenance plan. The data comes from an import from your CMMS or from manual entry.</p><a class="btn btn-action" href="../../../en/modules/dynamic-fmeca/">See the dynamic FMECA&nbsp;→</a></aside>
+<div class="ar-faq mp-faq"><h2 id="faq">FAQ</h2><details><summary>How often should a maintenance FMECA be updated?</summary><p>As failures come in for occurrence, after every modification for severity and detection, with a full read-through once a year for critical assets. Waiting five years means redoing everything at once.</p></details><details><summary>What is a dynamic FMECA?</summary><p>An FMECA connected to failure history. Each failure mode shows the measured MTBF next to the one the workshop assumed. The analysis remains yours, but you can see where it no longer matches the field.</p></details><details><summary>Is a maintenance FMECA the same as a product FMECA?</summary><p>The method is similar, the subject is not. A maintenance FMECA, also called a machinery FMECA, covers the failures of assets in service. A product FMECA is done at the design stage. This article covers the first.</p></details></div>
+</article>
+</div></section>
+<section class="contact" id="contact" style="padding-block:0"><div class="wrap">
+<div><div class="eyebrow">Contact</div><h2>See your failure modes next to your actual failures</h2><p>In 30 minutes, we show you a dynamic FMECA on a fictional fleet of 112 assets, then look at what a pilot on your data would involve.</p></div>
+<div class="mail"><span>Write to us</span><a class="addr" href="mailto:info@summit-reliability.fr">info@summit-reliability.fr</a>
+<div class="row"><button class="btn btn-gold copy" type="button" data-email="info@summit-reliability.fr" data-done="Address copied">Copy address</button></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Summit RMS is published by Apex Reliability SRL, Rue Joseph Wauters 11Cb2, Marchin, Belgium · Company number: BE 1034.883.201</span><span>© 2026 Apex Reliability · No cookies. Anonymous analytics with Plausible, hosted in the EU</span></div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+  var e=b.getAttribute('data-email'),label=b.textContent;
+  function done(){b.textContent=b.getAttribute('data-done');setTimeout(function(){b.textContent=label},2000)}
+  function sel(){var a=b.closest('.mail').querySelector('.addr');var r=document.createRange();r.selectNodeContents(a);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+  try{navigator.clipboard.writeText(e).then(done,sel)}catch(x){sel()}
+})});
+
+(function(){
+  var open=null,hoverable=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function panel(b){return document.getElementById(b.getAttribute('aria-controls'))}
+  function set(b,on){b.setAttribute('aria-expanded',on?'true':'false');panel(b).hidden=!on;if(on){if(open&&open!==b)set(open,false);open=b}else if(open===b)open=null}
+  [].slice.call(document.querySelectorAll('[data-menu]')).forEach(function(b){
+    var w=b.parentNode,t=0,byHover=false;
+    b.addEventListener('click',function(e){e.stopPropagation();var on=b.getAttribute('aria-expanded')==='true';if(on&&byHover){byHover=false;return}byHover=false;set(b,!on)});
+    if(hoverable&&b.hasAttribute('data-hover')){
+      w.addEventListener('mouseenter',function(){clearTimeout(t);if(b.getAttribute('aria-expanded')!=='true'){byHover=true;set(b,true)}});
+      w.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){byHover=false;set(b,false)},200)});
+    }
+    panel(b).addEventListener('click',function(e){if(e.target.closest('a'))set(b,false)});
+  });
+  document.addEventListener('click',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('focusin',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){var b=open;set(b,false);b.focus()}});
+})();
+
+(function(){
+  var wide=matchMedia('(min-width: 981px)');
+  [].forEach.call(document.querySelectorAll('.ar-toc'),function(toc){
+    if(wide.matches)toc.open=true;
+    var links=[].slice.call(toc.querySelectorAll('a')),heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+    function on(){if(!toc.offsetParent)return;var y=innerHeight*.3,k=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top<y)k=i});
+      links.forEach(function(a,i){a.setAttribute('aria-current',i===k?'true':'false')})}
+    addEventListener('scroll',on,{passive:true});on();
+    links.forEach(function(a){a.addEventListener('click',function(){if(!wide.matches)toc.open=false})});
+  });
+})();
+</script>
+</body>
+</html>
