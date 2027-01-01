@@ -78,6 +78,8 @@ section,.hero-grid{scroll-margin-top:76px}
 .nav a.btn-gold{color:var(--on-gold)}
 @media (max-width:860px){.nav .links{display:none}}
 @media (max-width:520px){.nav .btn .l{display:none}.nav .btn .s{display:inline}.nav{gap:10px}.brand b{font-size:19px}.brand svg{width:34px;height:34px}}
+@media (max-width:380px){.nav{gap:6px}.nav .btn{padding-inline:12px}.top{gap:10px}}
+@media (max-width:345px){.brand span{display:none}}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:64px 92px}
 .hero h1{font-size:clamp(2.05rem,4.1vw,3.35rem);font-weight:700;margin-top:18px}
 .hero h1 em{font-style:normal;color:var(--hero-em)}
@@ -291,15 +293,15 @@ CHECK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 
 BARCOL = ['var(--gold)','var(--action)','var(--action)','var(--mist)']
 IDS = ['concept','fonctionnalites','offre','contact']
 
-def body(L, p, switch_html, mod_links=None):
+def body(L, p, switch_html, mod_links=None, arts=None):
     t = lambda s: T(L, s)
     i = lambda n: p + n
     nav = ''.join(f'<a href="#{i(IDS[k])}">{t(L["nav"][k])}</a>' for k in range(3))
     mob = ''
     if mod_links:
         items = [(k + 1, L['features'][k][0], L['mods_blurb'][k], mod_links[k], '') for k in range(5)]
-        dd, mob = menus(t, L, items, ('#' + i(IDS[1]), ''), [('#' + i(IDS[0]), L['nav'][0], ''), ('#' + i(IDS[2]), L['nav'][2], '')], i)
-        nav = f'<a href="#{i(IDS[0])}">{t(L["nav"][0])}</a>{dd}<a href="#{i(IDS[2])}">{t(L["nav"][2])}</a>'
+        dd, art_dd, mob = menus(t, L, items, ('#' + i(IDS[1]), ''), [('#' + i(IDS[0]), L['nav'][0], ''), ('#' + i(IDS[2]), L['nav'][2], '')], i, arts)
+        nav = f'<a href="#{i(IDS[0])}">{t(L["nav"][0])}</a>{dd}<a href="#{i(IDS[2])}">{t(L["nav"][2])}</a>{art_dd}'
     bars = ''.join(f'<div class="n">{t(n)}</div><div class="track"><i style="width:{v}%;background:{BARCOL[k]};--d:{750+k*130}ms"></i></div><div class="s" style="--to:{v};--d:{750+k*130}ms"></div>' for k,(n,v) in enumerate(L['mock_rows']))
     constats = ''.join(f'<div class="constat"><h3>{t(a)}</h3><p>{t(b)}</p></div>' for a,b in L['constats'])
     steps=[]
@@ -377,7 +379,7 @@ CSS += r"""
 .nav .mm-list a{position:relative}
 .nav .mm-list a[aria-current]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:var(--gold)}
 .mm-list .n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--on-hero-2);flex:none;min-width:1.7em}
-.mm-list .t b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.mm-list .t b{display:block;text-wrap:balance;font-weight:600;font-size:15px;line-height:1.3}
 .mm-list .t small{display:block;font-size:13.5px;line-height:1.35;color:var(--on-hero-2);margin-top:2px}
 .nav .mm-all{display:block;margin:6px 2px 2px;padding:11px 10px 8px;border-top:1px solid var(--hero-line);font-size:14px;color:var(--on-hero-2)}
 .nav .mm-all:hover{color:var(--on-hero)}
@@ -390,6 +392,7 @@ CSS += r"""
 .mnav-l{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--hero-line);list-style:none}
 .nav .mnav-l a{display:block;padding:10px;color:var(--on-hero);font-size:16px}
 .mnav .mm-h{margin-inline:10px}
+.mnav-a{margin-top:8px;padding-top:6px;border-top:1px solid var(--hero-line)}
 @media (max-width:860px){.mnav{display:block}}
 @media (prefers-reduced-motion: reduce){.mm-p,.mnav-p{animation:none}.mm-b .chev{transition:none}}
 """
@@ -416,9 +419,10 @@ MENU_JS = r"""
 CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 BURGER = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="l" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="x" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></svg>'
 
-def menus(t, L, items, overview, sections, i):
+def menus(t, L, items, overview, sections, i, arts=None):
     """Header menus. items: (number, name, blurb, href, extra attributes) per module; sections: (href, label, extra
-    attributes) for the phone sheet. Returns the desktop dropdown (it replaces the Features link) and the phone menu."""
+    attributes) for the phone sheet; arts: articles.for_menu(). Returns the features dropdown (it replaces the Features
+    link), the articles dropdown (empty without arts) and the phone menu."""
     rows = ''.join(f'<li><a href="{h}"{x}><span class="n">{n:02d}</span><span class="t"><b>{t(a)}</b><small>{t(b)}</small></span></a></li>'
                    for n, a, b, h, x in items)
     ov_href, ov_x = overview
@@ -426,12 +430,22 @@ def menus(t, L, items, overview, sections, i):
           f'{t(L["nav"][1])}{CHEV}</button>'
           f'<div class="mm-p" id="{i("mm-d")}" hidden><p class="mm-h">{t(L["mods_caption"])}</p><ul class="mm-list">{rows}</ul>'
           f'<a class="mm-all" href="{ov_href}"{ov_x}>{t(L["mods_all"])} →</a></div></span>')
+    art_dd = art_mob = ''
+    if arts:
+        a_href, a_x = arts['all']
+        sections = sections + [(a_href, L['nav_arts'], a_x)]
+        a_rows = ''.join(f'<li><a href="{h}"{x}><span class="t"><b>{t(a)}</b><small>{t(b)}</small></span></a></li>' for a, b, h, x in arts['rows'])
+        a_list = (f'<p class="mm-h">{t(L["arts_caption"])}</p><ul class="mm-list">{a_rows}</ul>'
+                  f'<a class="mm-all" href="{a_href}"{a_x}>{t(L["arts_all"])} →</a>')
+        art_dd = (f'<span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="{i("mm-a")}">'
+                  f'{t(L["nav_arts"])}{CHEV}</button><div class="mm-p" id="{i("mm-a")}" hidden>{a_list}</div></span>')
+        art_mob = f'<div class="mnav-a">{a_list}</div>'
     secs = ''.join(f'<li><a href="{h}"{x}>{t(a)}</a></li>' for h, a, x in sections)
     mob = (f'<span class="mnav"><button type="button" class="mnav-b" data-menu aria-expanded="false" aria-controls="{i("mm-m")}" aria-label="{E(L["menu_label"])}">{BURGER}</button>'
            f'<div class="mnav-p" id="{i("mm-m")}" hidden><div class="wrap"><ul class="mnav-l">{secs}</ul>'
            f'<p class="mm-h">{t(L["mods_caption"])}</p><ul class="mm-list">{rows}</ul>'
-           f'<a class="mm-all" href="{ov_href}"{ov_x}>{t(L["mods_all"])} →</a></div></div></span>')
-    return dd, mob
+           f'<a class="mm-all" href="{ov_href}"{ov_x}>{t(L["mods_all"])} →</a>{art_mob}</div></div></span>')
+    return dd, art_dd, mob
 
 
 FOCUS_JS = """
@@ -504,7 +518,7 @@ def self_fonts(prefix):
     faces = ''.join(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url({prefix}{f}) format('woff2');unicode-range:{LATIN}}}" for fam,w,f in FONT_FILES)
     return pre + f'<style>{faces}</style>'
 
-def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, fonts=None, og_image=None, mod_links=None, analytics=False):
+def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, fonts=None, og_image=None, mod_links=None, analytics=False, arts=None):
     sw = '' if not with_switch else f'<a class="lang" href="{other_href}" hreflang="{other_lang}" lang="{other_lang}" title="{E(L["switch_title"])}">{L["switch_label"]}</a>'
     return f'''<!doctype html>
 <html lang="{L["lang"]}">
@@ -529,7 +543,7 @@ def site_page(L, other_href, self_url, other_url, other_lang, with_switch=True, 
 {ANALYTICS if analytics else ''}
 </head>
 <body>
-{body(L, "", sw, mod_links)}
+{body(L, "", sw, mod_links, arts)}
 <script>{COPY_JS}{FOCUS_JS}{MENU_JS if mod_links else ''}</script>
 </body>
 </html>

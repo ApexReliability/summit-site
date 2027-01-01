@@ -75,6 +75,7 @@ if os.path.isdir(DEP): shutil.rmtree(DEP)
 os.makedirs(os.path.join(DEP, 'en'))
 shutil.copytree(FONT_SRC, os.path.join(DEP, 'fonts'))
 ML = {'fr': None, 'en': None}
+AM = {'fr': None, 'en': None}
 MOD_URLS = ''
 if WITH_MODULES:
     import modpages as MP
@@ -88,19 +89,15 @@ if WITH_MODULES:
         fu, eu = SITE + 'modules/' + MP.REG[k]['slug']['fr'] + '/', SITE + 'en/modules/' + MP.REG[k]['slug']['en'] + '/'
         alt = f'<xhtml:link rel="alternate" hreflang="fr" href="{fu}"/><xhtml:link rel="alternate" hreflang="en" href="{eu}"/><xhtml:link rel="alternate" hreflang="x-default" href="{fu}"/>'
         MOD_URLS += f'<url><loc>{fu}</loc>{alt}</url>\n<url><loc>{eu}</loc>{alt}</url>\n'
-    # articles: /articles/<slug>/ and /en/articles/<slug>/, linked from their module page
-    import artpages as AP
-    for k in AP.ARTS:
-        A = AP.load(k)
-        fu, eu = SITE + 'articles/' + A.FR['slug'] + '/', SITE + 'en/articles/' + A.EN['slug'] + '/'
-        for lg, L in (('fr', A.FR), ('en', A.EN)):
-            d = os.path.join(DEP, 'articles' if lg == 'fr' else 'en/articles', L['slug'])
-            os.makedirs(d, exist_ok=True)
-            open(os.path.join(d, 'index.html'), 'w').write(AP.page(k, lg, analytics=True))
+    # articles: the library at /articles/ and /en/articles/, one folder per article, all linked from the header menu
+    import articles, artpages as AP
+    AM = {lg: articles.for_menu(lg, '') for lg in ('fr', 'en')}
+    AP.write_pages(DEP)
+    for fu, eu, changed in AP.sitemap():
         alt = f'<xhtml:link rel="alternate" hreflang="fr" href="{fu}"/><xhtml:link rel="alternate" hreflang="en" href="{eu}"/><xhtml:link rel="alternate" hreflang="x-default" href="{fu}"/>'
-        MOD_URLS += f'<url><loc>{fu}</loc><lastmod>{AP.ARTS[k]["date"]}</lastmod>{alt}</url>\n<url><loc>{eu}</loc><lastmod>{AP.ARTS[k]["date"]}</lastmod>{alt}</url>\n'
-open(os.path.join(DEP,'index.html'),'w').write(site_page(FR,'en/',SITE,SITE+'en/','en', fonts=self_fonts('fonts/'), og_image=SITE+'og-fr.png', mod_links=ML['fr'], analytics=True))
-open(os.path.join(DEP,'en','index.html'),'w').write(site_page(EN,'../',SITE+'en/',SITE,'fr', fonts=self_fonts('../fonts/'), og_image=SITE+'og-en.png', mod_links=ML['en'], analytics=True))
+        MOD_URLS += f'<url><loc>{fu}</loc><lastmod>{changed}</lastmod>{alt}</url>\n<url><loc>{eu}</loc><lastmod>{changed}</lastmod>{alt}</url>\n'
+open(os.path.join(DEP,'index.html'),'w').write(site_page(FR,'en/',SITE,SITE+'en/','en', fonts=self_fonts('fonts/'), og_image=SITE+'og-fr.png', mod_links=ML['fr'], analytics=True, arts=AM['fr']))
+open(os.path.join(DEP,'en','index.html'),'w').write(site_page(EN,'../',SITE+'en/',SITE,'fr', fonts=self_fonts('../fonts/'), og_image=SITE+'og-en.png', mod_links=ML['en'], analytics=True, arts=AM['en']))
 open(os.path.join(DEP,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nDisallow: /source/\n\nSitemap: {SITE}sitemap.xml\n')
 open(os.path.join(DEP,'sitemap.xml'),'w').write(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

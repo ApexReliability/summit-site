@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import CSS, MARK_H, ARR, FOCUS_JS, COPY_JS, MENU_JS, FONTS, FAV, ANALYTICS, menus, self_fonts, T, E
 from content import FR as HOME_FR, EN as HOME_EN
+import articles
 
 SITE = 'https://summit-reliability.fr/'
 ORDER = ['revue', 'amdec', 'actions', 'kpi', 'priorisation']
@@ -212,9 +213,10 @@ def markup(key, lang, preview=False, p=''):
     sw = f'<a class="lang" href="{lk["other"]}" data-go-lang="{other}" hreflang="{other}" lang="{other}" title="{E(H["switch_title"])}">{H["switch_label"]}</a>'
     items = [(REG[k]['num'], REG[k]['name'][lang], H['mods_blurb'][n], mod(k), f' data-mod="{k}"' + (' aria-current="page"' if k == key else ''))
              for n, k in enumerate(ORDER)]
-    dd, mob = menus(t, H, items, (f'{home}#fonctionnalites', hm),
-                    [(f'{home}#concept', H['nav'][0], hm), (f'{home}#offre', H['nav'][2], hm)], i)
-    nav = f'<a href="{home}#concept"{hm}>{t(H["nav"][0])}</a>{dd}<a href="{home}#offre"{hm}>{t(H["nav"][2])}</a>'
+    dd, art_dd, mob = menus(t, H, items, (f'{home}#fonctionnalites', hm),
+                            [(f'{home}#concept', H['nav'][0], hm), (f'{home}#offre', H['nav'][2], hm)], i,
+                            articles.for_menu(lang, home, preview=preview))
+    nav = f'<a href="{home}#concept"{hm}>{t(H["nav"][0])}</a>{dd}<a href="{home}#offre"{hm}>{t(H["nav"][2])}</a>{art_dd}'
     cur = ' aria-current="page"'
     rail = ''.join(
         f'<li><a href="{mod(k)}" data-mod="{k}"{cur if k == key else ""}><b>{REG[k]["num"]:02d}</b>{t(REG[k]["short"][lang])}</a></li>'
