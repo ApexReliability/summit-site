@@ -88,6 +88,17 @@ if WITH_MODULES:
         fu, eu = SITE + 'modules/' + MP.REG[k]['slug']['fr'] + '/', SITE + 'en/modules/' + MP.REG[k]['slug']['en'] + '/'
         alt = f'<xhtml:link rel="alternate" hreflang="fr" href="{fu}"/><xhtml:link rel="alternate" hreflang="en" href="{eu}"/><xhtml:link rel="alternate" hreflang="x-default" href="{fu}"/>'
         MOD_URLS += f'<url><loc>{fu}</loc>{alt}</url>\n<url><loc>{eu}</loc>{alt}</url>\n'
+    # articles: /articles/<slug>/ and /en/articles/<slug>/, linked from their module page
+    import artpages as AP
+    for k in AP.ARTS:
+        A = AP.load(k)
+        fu, eu = SITE + 'articles/' + A.FR['slug'] + '/', SITE + 'en/articles/' + A.EN['slug'] + '/'
+        for lg, L in (('fr', A.FR), ('en', A.EN)):
+            d = os.path.join(DEP, 'articles' if lg == 'fr' else 'en/articles', L['slug'])
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, 'index.html'), 'w').write(AP.page(k, lg, analytics=True))
+        alt = f'<xhtml:link rel="alternate" hreflang="fr" href="{fu}"/><xhtml:link rel="alternate" hreflang="en" href="{eu}"/><xhtml:link rel="alternate" hreflang="x-default" href="{fu}"/>'
+        MOD_URLS += f'<url><loc>{fu}</loc><lastmod>{AP.ARTS[k]["date"]}</lastmod>{alt}</url>\n<url><loc>{eu}</loc><lastmod>{AP.ARTS[k]["date"]}</lastmod>{alt}</url>\n'
 open(os.path.join(DEP,'index.html'),'w').write(site_page(FR,'en/',SITE,SITE+'en/','en', fonts=self_fonts('fonts/'), og_image=SITE+'og-fr.png', mod_links=ML['fr'], analytics=True))
 open(os.path.join(DEP,'en','index.html'),'w').write(site_page(EN,'../',SITE+'en/',SITE,'fr', fonts=self_fonts('../fonts/'), og_image=SITE+'og-en.png', mod_links=ML['en'], analytics=True))
 open(os.path.join(DEP,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nDisallow: /source/\n\nSitemap: {SITE}sitemap.xml\n')

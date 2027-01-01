@@ -60,6 +60,7 @@ FR = dict(
   ("Et les pannes sans mode de défaillance ?", "La fiche du plan en donne le nombre, avec un lien vers ces pannes dans l'historique. Au-delà d'un tiers de pannes sans mode, le plan est dit non concluant."),
   ("Deux plans peuvent-ils couvrir le même mode ?", "Oui. Le mode porte alors la mention « partagé avec… » sur la fiche de chaque plan, et le détail par mode donne ses pannes avant et après."),
  ],
+ read=[("Lire l'article : le stock minimum de pièces de rechange par la criticité", 'stock-minimum-pieces-de-rechange')],
  cta_h2="Voyez si vos plans tiennent leurs promesses",
  cta_p="En 30 minutes, nous vous montrons les actions depuis l'AMDEC et l'efficacité des plans sur un parc fictif de 112 équipements, puis nous regardons ce que donnerait un pilote sur vos données.",
  mock=dict(
@@ -139,6 +140,7 @@ EN = dict(
   ("What about failures with no failure mode?", "The plan sheet shows how many there are, with a link to those failures in the history. When over a third of failures have no mode, the plan is marked inconclusive."),
   ("Can two plans cover the same mode?", "Yes. The mode is then marked \"shared with…\" on each plan sheet, and the per-mode breakdown gives its failures before and after."),
  ],
+ read=[("Read the article: minimum spare parts stock by criticality", 'minimum-spare-parts-stock')],
  cta_h2="See whether your plans deliver",
  cta_p="In 30 minutes, we show you actions from the FMECA and plan effectiveness on a fictional fleet of 112 assets, then look at what a pilot on your data would involve.",
  mock=dict(

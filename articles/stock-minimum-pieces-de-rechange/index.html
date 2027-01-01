@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock minimum de pièces de rechange par la criticité · Summit RMS</title>
+<meta name="description" content="Calculer le stock minimum d&#x27;une pièce de rechange avec ses montages, le MTBF, le délai fournisseur et la criticité : méthode en 4 étapes et formule Excel.">
+<link rel="canonical" href="https://summit-reliability.fr/articles/stock-minimum-pieces-de-rechange/">
+<link rel="alternate" hreflang="fr" href="https://summit-reliability.fr/articles/stock-minimum-pieces-de-rechange/">
+<link rel="alternate" hreflang="en" href="https://summit-reliability.fr/en/articles/minimum-spare-parts-stock/">
+<link rel="alternate" hreflang="x-default" href="https://summit-reliability.fr/articles/stock-minimum-pieces-de-rechange/">
+<meta property="og:title" content="Stock minimum de pièces de rechange : le dimensionner par la criticité">
+<meta property="og:description" content="Calculer le stock minimum d&#x27;une pièce de rechange avec ses montages, le MTBF, le délai fournisseur et la criticité : méthode en 4 étapes et formule Excel.">
+<meta property="og:url" content="https://summit-reliability.fr/articles/stock-minimum-pieces-de-rechange/">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="og:image" content="https://summit-reliability.fr/og-fr.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EAF2F4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B2730" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FCC200'/%3E%3Cpath d='M10 48 L20 38 L27 43 L38 19 L46 31 L54 48' stroke='%23004F60' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<style>
+/* Layout: teal hero band with product mock, then light sections on a 1160px column; identity Ridgeline (Apex teal + Golden Poppy, IBM Plex) */
+:root{
+  --bg:#F3F7F8; --surface:#FFFFFF; --raised:#E1ECEE; --line:#CFDEE1;
+  --fg:#004F60; --fg2:#1F6E7E; --muted:#3D5F66;
+  --action:#004F60; --on-action:#F3F7F8;
+  --gold:#FCC200; --on-gold:#00303A; --mist:#9CC3CA;
+  --hero:#EAF2F4; --on-hero:#004F60; --on-hero-2:#1F6E7E; --hero-line:#C3D7DB; --hero-em:#004F60;
+  --grid:rgba(0,79,96,.07); --trace:rgba(0,79,96,.42); --trace-2:rgba(0,79,96,.16); --gold-halo:rgba(252,194,0,.4);
+  --band:#004F60; --on-band:#F3F7F8; --on-band-2:#B9D6DB; --band-line:#1F6E7E;
+  --mk-frame:#B9D0D5; --mk-curve:#004F60; --mk-dot:#FCC200;
+  --em-h:.32em; --em-b:.04em; --em-o:.5; --mock-shadow:0 24px 60px -28px rgba(0,79,96,.4);
+  --sans:'IBM Plex Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#071C22; --surface:#0D2A32; --raised:#143843; --line:#24525C;
+  --fg:#E8F1F3; --fg2:#9CC3CA; --muted:#8FB3B9;
+  --action:#4FB3C1; --on-action:#071C22; --mist:#6E949B;
+  --hero:#0B2730; --on-hero:#E8F1F3; --on-hero-2:#9CC3CA; --hero-line:#24525C; --hero-em:#FCC200; --grid:rgba(156,195,202,.06); --trace:rgba(79,179,193,.5); --trace-2:rgba(79,179,193,.2); --gold-halo:rgba(252,194,0,.2);
+  --band:#0B2730; --on-band:#E8F1F3; --on-band-2:#9CC3CA; --band-line:#24525C; --mk-frame:#24525C; --mk-curve:#FCC200; --mk-dot:#F3F7F8;
+  --em-h:3px; --em-b:-.02em; --em-o:.55; --mock-shadow:0 24px 60px -24px rgba(0,0,0,.45); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#071C22; --surface:#0D2A32; --raised:#143843; --line:#24525C;
+  --fg:#E8F1F3; --fg2:#9CC3CA; --muted:#8FB3B9;
+  --action:#4FB3C1; --on-action:#071C22; --mist:#6E949B;
+  --hero:#0B2730; --on-hero:#E8F1F3; --on-hero-2:#9CC3CA; --hero-line:#24525C; --hero-em:#FCC200; --grid:rgba(156,195,202,.06); --trace:rgba(79,179,193,.5); --trace-2:rgba(79,179,193,.2); --gold-halo:rgba(252,194,0,.2);
+  --band:#0B2730; --on-band:#E8F1F3; --on-band-2:#9CC3CA; --band-line:#24525C; --mk-frame:#24525C; --mk-curve:#FCC200; --mk-dot:#F3F7F8;
+  --em-h:3px; --em-b:-.02em; --em-o:.55; --mock-shadow:0 24px 60px -24px rgba(0,0,0,.45); color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-0.02em;line-height:1.15}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s ease, background-color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--on-gold)}
+.btn-ghost{border-color:var(--on-hero-2);color:var(--on-hero)}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.btn-action{background:var(--action);color:var(--on-action)}
+
+/* header + hero */
+.hero{background:var(--hero);color:var(--on-hero)}
+.bar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;background:var(--hero);color:var(--on-hero);border-bottom:1px solid var(--hero-line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:21;background:var(--hero)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.nav .btn .s{display:none}
+section,.hero-grid{scroll-margin-top:76px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--on-hero)}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{font-size:21px;letter-spacing:-.02em}
+.brand svg rect{stroke:var(--mk-frame)}.brand svg path{stroke:var(--mk-curve)}.brand svg circle{fill:var(--mk-dot)}
+.brand span{font-family:var(--mono);font-size:12px;letter-spacing:.35em;color:var(--on-hero-2);margin-left:2px}
+.nav{display:flex;align-items:center;gap:26px;font-size:15px}
+.nav a{text-decoration:none;color:var(--on-hero-2)}
+.nav a:hover{color:var(--on-hero)}
+.nav .btn{min-height:40px;padding:8px 16px;font-size:15px}
+.lang{font-family:var(--mono);font-size:13px;letter-spacing:.1em;border:1px solid var(--hero-line);border-radius:6px;padding:5px 9px;background:transparent;color:var(--on-hero);cursor:pointer;text-decoration:none}
+.nav .links{display:contents}
+.nav a.btn-gold{color:var(--on-gold)}
+@media (max-width:860px){.nav .links{display:none}}
+@media (max-width:520px){.nav .btn .l{display:none}.nav .btn .s{display:inline}.nav{gap:10px}.brand b{font-size:19px}.brand svg{width:34px;height:34px}}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:64px 92px}
+.hero h1{font-size:clamp(2.05rem,4.1vw,3.35rem);font-weight:700;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--hero-em)}
+.hero .eyebrow{color:var(--on-hero-2)}
+.lead{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--on-hero-2);margin-top:22px;max-width:56ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.sectors{margin-top:30px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--on-hero-2)}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:28px 64px}}
+
+/* product mock */
+.mock{background:var(--surface);color:var(--fg);border-radius:14px;padding:22px;box-shadow:var(--mock-shadow);border:1px solid var(--line)}
+.mock-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.mock-h b{font-size:16px}
+.mock-h span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:12px 12px;align-items:center;font-size:14px}
+.bars .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:10px;border-radius:5px;background:var(--raised);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:var(--action)}
+.bars .s{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.queue{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.queue .q{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.queue .q b{font-family:var(--mono);font-weight:500;color:var(--fg2)}
+.ot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--raised);border-radius:8px;padding:10px 12px;font-size:14px}
+.ot code{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.ot .t{flex:1 1 12em;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--on-gold);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+
+/* sections */
+section{padding-block:88px}
+.sec-head{display:flex;flex-direction:column;gap:14px;max-width:46rem}
+.sec-head h2{font-size:clamp(1.7rem,3vw,2.4rem)}
+.sec-head p{color:var(--muted);font-size:1.08rem}
+.constats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}
+.constat{border-top:2px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
+.constat h3{font-size:1.15rem}
+.constat p{color:var(--muted);font-size:16px}
+.loop-h{margin-top:72px;display:flex;flex-direction:column;gap:8px}
+.loop-h h3{font-size:1.45rem}
+.loop-h p{color:var(--muted)}
+.loop{display:flex;gap:10px;align-items:stretch;margin-top:26px}
+.step{flex:1 1 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.step .where{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--fg2);background:var(--raised);border-radius:5px;padding:2px 8px}
+.step.cmms .where{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.step h4{margin:0;font-size:1.02rem;line-height:1.3}
+.step p{font-size:14.5px;color:var(--muted);line-height:1.5}
+.arr{flex:none;align-self:center;color:var(--fg2);width:22px;height:22px}
+.return{margin-top:10px;display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:12px;padding:14px 18px;color:var(--muted);font-size:15px}
+.return svg{flex:none;width:22px;height:22px;color:var(--fg2)}
+@media (max-width:860px){.constats{grid-template-columns:minmax(0,1fr)}.loop{flex-direction:column}.arr{transform:rotate(90deg)}}
+
+.alt{background:var(--surface);border-block:1px solid var(--line)}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.feat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.feat .tag{align-self:flex-start;font-family:var(--mono);font-size:12.5px;color:var(--fg2);background:var(--raised);border-radius:6px;padding:3px 9px}
+.feat h3{font-size:1.18rem}
+.feat p{color:var(--muted);font-size:16px}
+.feat.wide{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.feat.wide .txt{display:flex;flex-direction:column;gap:12px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini > div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.mini span{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.mini .track{height:8px}
+.feat.link{position:relative}
+.feat.link h3 a{color:inherit;text-decoration:none}
+.feat.link h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.feat.link h3 a:focus-visible{outline:none}
+.feat.link:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.feat .more{margin-top:auto;padding-top:2px;font-size:15px;font-weight:600;color:var(--fg2)}
+.feat.wide .more{margin-top:2px}
+.feat.link:hover h3{color:var(--fg2)}
+@media (max-width:980px){.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.features{grid-template-columns:minmax(0,1fr)}.feat.wide{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
+.offer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.offer h3{font-size:1.2rem}
+.offer ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.offer li{position:relative;padding-left:22px;color:var(--muted);font-size:16px}
+.offer li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--gold)}
+@media (max-width:760px){.offers{grid-template-columns:minmax(0,1fr)}}
+.pilot{margin-top:20px;background:var(--band);color:var(--on-band);border-radius:16px;padding:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.pilot h3{font-size:1.55rem}
+.pilot p{color:var(--on-band-2);margin-top:10px}
+.pilot .btn{margin-top:22px}
+.pilot ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.pilot li{counter-increment:s;border-top:2px solid var(--band-line);padding-top:12px;font-size:15px;line-height:1.45}
+.pilot li::before{content:counter(s, decimal-leading-zero);display:block;font-family:var(--mono);color:var(--gold);font-size:14px;margin-bottom:6px}
+@media (max-width:860px){.pilot{grid-template-columns:minmax(0,1fr);padding:26px}.pilot ol{grid-template-columns:minmax(0,1fr)}}
+
+.trust{background:var(--raised)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-block:26px}
+.trust div{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
+.trust svg{flex:none;width:20px;height:20px;color:var(--fg2)}
+@media (max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.trust .wrap{grid-template-columns:minmax(0,1fr)}}
+
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.about .body{display:flex;flex-direction:column;gap:14px;color:var(--muted);max-width:62ch}
+.about .sign{font-family:var(--mono);font-size:13px;color:var(--fg2);letter-spacing:.04em}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+.contact{background:var(--band);color:var(--on-band)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:80px}
+.contact .eyebrow{color:var(--on-band-2)}
+.contact h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-top:14px}
+.contact p{color:var(--on-band-2);margin-top:14px;max-width:52ch}
+.mail{background:rgba(255,255,255,.05);border:1px solid var(--band-line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.mail span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-band-2)}
+.mail a.addr{font-family:var(--mono);font-size:clamp(1rem,2.2vw,1.25rem);color:var(--on-band);word-break:break-all;user-select:all}
+.mail .row{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr);padding-block:60px}}
+footer{padding-block:28px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* ---------- motion: one staged load sequence in the hero, read like an instrument powering up ---------- */
+@property --v{syntax:'<integer>';initial-value:0;inherits:false}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 75%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 75%,transparent 100%)}
+.trace{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;z-index:-1;pointer-events:none;overflow:visible}
+/* the trace is revealed with a clip, not a stroke dash: dashes break when the line is stretched across very wide screens */
+.trace path{fill:none;stroke:var(--trace);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.trace path.ghost{stroke:var(--trace-2);stroke-width:1.5}
+.peak{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold);z-index:-1;pointer-events:none}
+.peak::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0}
+.hero .brand svg path{stroke-dasharray:1;stroke-dashoffset:0}
+
+.mock .s{counter-reset:v var(--v);--v:var(--to)}
+.mock .s::after{content:counter(v)}
+.hero h1 em{position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:var(--em-b);height:var(--em-h);border-radius:2px;background:var(--gold);opacity:var(--em-o);transform-origin:left center;z-index:-1}
+.chip{position:relative}
+.chip::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--gold);opacity:0}
+
+@media (prefers-reduced-motion: no-preference){
+  .rv{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .top{animation:fade .5s ease-out both}
+  .hero .brand svg path{animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
+  .hero h1{animation:rise .8s cubic-bezier(.2,.7,.2,1) both,wipe .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .hero h1 em{animation:signal .5s 1.35s ease-out both}
+  .hero h1 em::after{animation:sweep .6s 1.45s cubic-bezier(.6,0,.2,1) both}
+  .trace{animation:reveal 2s .2s cubic-bezier(.45,0,.2,1) both}
+  .peak{animation:pop .4s 1.9s cubic-bezier(.3,1.6,.5,1) both}
+  .peak::after{animation:ring 1.4s 2.1s ease-out 2}
+  .mock{animation:lift .9s .35s cubic-bezier(.2,.7,.2,1) both}
+  .track i{animation:fill 1s cubic-bezier(.25,.8,.25,1) both;animation-delay:var(--d,0ms)}
+  .mock .s{animation:count 1s cubic-bezier(.25,.8,.25,1) both;animation-delay:var(--d,0ms)}
+  .queue{animation:rise .6s 1.55s cubic-bezier(.2,.7,.2,1) both}
+  .chip{animation:snap .45s 2.05s cubic-bezier(.3,1.6,.5,1) both}
+  .chip::after{animation:ring 1s 2.4s ease-out 1}
+  /* micro-interactions, kept quiet */
+  html{scroll-behavior:smooth}
+}
+@media (max-width:900px){.peak{display:none}.trace{opacity:.6}}
+
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .feat,.offer,.step{transition:border-color .2s ease,transform .2s ease}
+  .feat:hover,.offer:hover,.step:hover{border-color:var(--fg2);transform:translateY(-2px)}
+  .btn-gold:hover{box-shadow:0 0 0 4px var(--gold-halo)}
+}
+@media (hover:none){.btn:hover{transform:none}}
+/* section focus: the section you are reading is lit, the ones before and after recede (driven by FOCUS_JS) */
+@media (prefers-reduced-motion: no-preference){
+  .io-focus .focus{transition:opacity .7s ease,filter .7s ease;opacity:.28;filter:saturate(.3)}
+  .io-focus .focus.in{opacity:1;filter:none}
+}
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding-block:60px}
+  .hero-grid{padding-block:28px 60px}
+  .ctas .btn{flex:1 1 100%}
+  .lead{margin-top:18px}
+  .mock{padding:18px}
+  .bars{grid-template-columns:minmax(0,8.2em) minmax(0,1fr) 2em;gap:10px}
+  .constats{gap:22px;margin-top:32px}
+  .loop-h{margin-top:52px}
+  .features,.offers{margin-top:32px}
+  .feat,.offer{padding:22px}
+  .pilot{padding:22px}
+  .contact .wrap{padding-block:52px}
+  .mail .row .btn{flex:1 1 100%}
+  footer .wrap{flex-direction:column}
+}
+
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -20% 0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes reveal{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px -12px -12px -12px)}}
+@keyframes signal{from{color:var(--on-hero)}}
+@keyframes sweep{from{transform:scaleX(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(28px) scale(.98)}}
+@keyframes fill{from{width:0}}
+@keyframes count{from{--v:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes snap{from{transform:scale(.55);opacity:0}}
+@keyframes ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* header menu: modules dropdown (desktop) and menu sheet (phones), driven by MENU_JS */
+.mm{position:relative;display:inline-flex}
+.mm-b{display:inline-flex;align-items:center;gap:6px;font:inherit;color:var(--on-hero-2);background:none;border:0;padding:0;cursor:pointer}
+.mm-b:hover,.mm-b[aria-expanded="true"]{color:var(--on-hero)}
+.mm-b .chev{width:12px;height:12px;transition:transform .2s ease}
+.mm-b[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.mm-p{position:absolute;top:calc(100% + 23px);left:50%;transform:translateX(-50%);width:410px;background:var(--hero);border:1px solid var(--hero-line);border-radius:14px;box-shadow:0 22px 48px rgba(0,32,40,.22);padding:8px;z-index:30;animation:mm-in .16s ease-out}
+.mm-p[hidden],.mnav-p[hidden]{display:none}
+@keyframes mm-in{from{opacity:0;margin-top:-4px}to{opacity:1;margin-top:0}}
+.mm-h{margin:8px 10px 4px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-hero-2)}
+.mm-list{list-style:none;margin:0;padding:0}
+.nav .mm-list a{display:flex;gap:12px;align-items:baseline;padding:10px;border-radius:10px;text-decoration:none;color:var(--on-hero)}
+.nav .mm-list a:hover,.nav .mm-list a:focus-visible{background:var(--hero-line);outline:none}
+.nav .mm-list a{position:relative}
+.nav .mm-list a[aria-current]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:var(--gold)}
+.mm-list .n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--on-hero-2);flex:none;min-width:1.7em}
+.mm-list .t b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.mm-list .t small{display:block;font-size:13.5px;line-height:1.35;color:var(--on-hero-2);margin-top:2px}
+.nav .mm-all{display:block;margin:6px 2px 2px;padding:11px 10px 8px;border-top:1px solid var(--hero-line);font-size:14px;color:var(--on-hero-2)}
+.nav .mm-all:hover{color:var(--on-hero)}
+.mnav{display:none}
+.mnav-b{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--hero-line);border-radius:8px;background:transparent;color:var(--on-hero);cursor:pointer;padding:0}
+.mnav-b svg{width:20px;height:20px}
+.mnav-b .x,.mnav-b[aria-expanded="true"] .l{display:none}
+.mnav-b[aria-expanded="true"] .x{display:block}
+.mnav-p{position:absolute;left:0;right:0;top:100%;background:var(--hero);border-bottom:1px solid var(--hero-line);box-shadow:0 22px 36px rgba(0,32,40,.22);max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;padding:6px 0 14px;animation:mm-in .16s ease-out}
+.mnav-l{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--hero-line);list-style:none}
+.nav .mnav-l a{display:block;padding:10px;color:var(--on-hero);font-size:16px}
+.mnav .mm-h{margin-inline:10px}
+@media (max-width:860px){.mnav{display:block}}
+@media (prefers-reduced-motion: reduce){.mm-p,.mnav-p{animation:none}.mm-b .chev{transition:none}}
+
+/* ---------- module pages: same hero band and sections as the home page, plus a module rail, numbered steps, a detail visual, data list, loop and FAQ ---------- */
+:root{--r1:#E6EFF1;--r2:#C7DCE0;--r3:#FBE3A0;--r4:#F6CB4D;--on-r:#00303A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--r1:#12333D;--r2:#1B4752;--r3:#4A4115;--r4:#7A6210;--on-r:#E8F1F3}}
+:root[data-theme="dark"]{--r1:#12333D;--r2:#1B4752;--r3:#4A4115;--r4:#7A6210;--on-r:#E8F1F3}
+.mp-rail{border-bottom:1px solid var(--hero-line)}
+.mp-rail ol{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mp-rail ol::-webkit-scrollbar{display:none}
+.mp-rail li{flex:1 0 auto}
+.mp-rail a{display:flex;align-items:baseline;gap:9px;padding:13px 12px 12px;text-decoration:none;color:var(--on-hero-2);font-size:14.5px;white-space:nowrap;border-bottom:3px solid transparent}
+.mp-rail a b{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.06em}
+.mp-rail a:hover{color:var(--on-hero)}
+.mp-rail a[aria-current]{color:var(--on-hero);font-weight:600;border-bottom-color:var(--gold)}
+.hero-grid.mp-hero{padding-block:40px 84px}
+.mp-hero h1{font-size:clamp(1.95rem,3.7vw,3.05rem)}
+.mp-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--on-hero-2)}
+.mp-crumb a{color:var(--on-hero-2);text-decoration:none}
+.mp-crumb a:hover{color:var(--on-hero);text-decoration:underline}
+.mp-crumb [aria-current]{color:var(--on-hero)}
+.mp-crumb .sep{opacity:.5}
+.mp-hero .eyebrow{margin-top:22px}
+
+.mp-steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:24px;counter-reset:st}
+.mp-steps li{counter-increment:st;position:relative;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.mp-steps li::before{content:counter(st,decimal-leading-zero);font-family:var(--mono);font-size:14px;color:var(--fg2);letter-spacing:.06em}
+.mp-steps li::after{content:"";position:absolute;top:-2px;left:0;width:40px;height:3px;border-radius:2px;background:var(--gold)}
+.mp-steps h3{font-size:1.12rem}
+.mp-steps p{color:var(--muted);font-size:16px}
+
+.mp-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.mp-detail .txt{display:flex;flex-direction:column;gap:16px}
+.mp-detail h2{font-size:clamp(1.6rem,2.8vw,2.25rem)}
+.mp-detail .txt > p{color:var(--muted);font-size:1.06rem}
+.mp-points{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.mp-points li{position:relative;padding-left:24px;color:var(--muted);font-size:16px}
+.mp-points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.mp-points b{color:var(--fg);font-weight:600}
+.mp-vis{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--mock-shadow)}
+.mp-vis-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+.mp-vis-h b{font-size:16px}
+.mp-vis-h b{min-width:0}
+.mp-vis-h span{flex:none;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.mp-split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.mp-data{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.mp-data li{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;padding:15px 18px;border-top:1px solid var(--line)}
+.mp-data li:first-child{border-top:0}
+.mp-data .d{min-width:0}
+.mp-data .d b{display:block;font-weight:600;font-size:16px}
+.mp-data .d span{display:block;color:var(--muted);font-size:14.5px;line-height:1.45;margin-top:2px}
+.src{flex:none;font-family:var(--mono);font-size:12px;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.src.imp{background:var(--raised);color:var(--fg2)}
+.src.inp{border:1px dashed var(--line);color:var(--muted)}
+.src.calc{background:var(--action);color:var(--on-action)}
+.mp-read a{color:var(--fg2);font-weight:600;text-underline-offset:3px}
+.mp-read a:hover{color:var(--fg)}
+.mp-note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;padding:14px 16px;font-size:15px;line-height:1.5}
+.mp-note svg{flex:none;width:20px;height:20px;color:var(--fg2);margin-top:1px}
+
+.mp-flow{display:flex;gap:10px;align-items:stretch;margin-top:40px}
+.mp-flow .node{flex:1 1 0;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--fg)}
+.mp-flow .node .where{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--fg2);background:var(--raised);border-radius:5px;padding:2px 8px}
+.mp-flow .node.cmms .where{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.mp-flow .node b{font-size:1.06rem;line-height:1.3}
+.mp-flow .node p{font-size:15px;color:var(--muted);line-height:1.5}
+.mp-flow .node.cur{background:var(--band);border-color:var(--band);color:var(--on-band)}
+.mp-flow .node.cur .where{background:var(--gold);color:var(--on-gold)}
+.mp-flow .node.cur p{color:var(--on-band-2)}
+.mp-flow .node .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--fg2)}
+
+.mp-faq details{border-top:1px solid var(--line)}
+.mp-faq details:last-child{border-bottom:1px solid var(--line)}
+.mp-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:18px;align-items:center;padding:18px 0;font-weight:600;font-size:1.05rem;line-height:1.4}
+.mp-faq summary::-webkit-details-marker{display:none}
+.mp-faq summary::after{content:"";flex:none;width:10px;height:10px;margin-right:7px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+.mp-faq details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.mp-faq details p{padding:0 0 20px;color:var(--muted);max-width:64ch}
+.mp-faq summary:hover{color:var(--fg2)}
+
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  .mp-flow a.node{transition:border-color .2s ease,transform .2s ease}
+  .mp-flow a.node:hover{border-color:var(--fg2);transform:translateY(-2px)}
+}
+@media (max-width:980px){.mp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.mp-detail,.mp-split{grid-template-columns:minmax(0,1fr);gap:32px}.mp-detail .mp-vis{order:2}}
+@media (max-width:860px){.mp-flow{flex-direction:column}.mp-flow .arr{transform:rotate(90deg)}
+  .mp-rail ol{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
+@media (max-width:640px){
+  .hero-grid.mp-hero{padding-block:24px 56px}
+  .mp-steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:32px}
+  .mp-vis{padding:16px}
+  .mp-data li{flex-wrap:wrap}
+  .mp-flow{margin-top:28px}
+}
+
+/* ---------- article pages: hero band without mock, then a reading column with a sticky contents list ---------- */
+.ar-hero{max-width:52rem;padding-block:40px 72px}
+.ar-hero h1{font-size:clamp(1.95rem,3.6vw,2.9rem);margin-top:14px}
+.ar-hero .eyebrow{margin-top:22px}
+.ar-meta{margin-top:22px;font-family:var(--mono);font-size:13px;color:var(--on-hero-2)}
+.ar-main{padding-block:64px 88px}
+.ar-grid{display:grid;grid-template-columns:230px minmax(0,46rem);gap:64px;align-items:start;justify-content:center}
+.ar-toc{position:sticky;top:96px;font-size:14.5px}
+.ar-toc summary{list-style:none;font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2);padding-bottom:10px;pointer-events:none}
+.ar-toc summary::-webkit-details-marker{display:none}
+.ar-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.ar-toc a{display:block;padding:7px 0 7px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;line-height:1.4}
+.ar-toc a:hover{color:var(--fg);border-left-color:var(--mist)}
+.ar-toc a[aria-current="true"]{color:var(--fg);border-left-color:var(--gold);font-weight:600}
+.ar-body{font-size:17.5px;line-height:1.7;min-width:0}
+.ar-body h2{font-size:clamp(1.4rem,2.3vw,1.8rem);margin-top:56px;scroll-margin-top:88px}
+.ar-body > h2:first-child{margin-top:0}
+.ar-body p{margin-top:16px}
+.ar-body a:not(.btn){color:var(--fg2);text-underline-offset:3px}
+.ar-body a:not(.btn):hover{color:var(--fg)}
+.ar-body strong{font-weight:600}
+.ar-formula{margin:22px 0 6px;padding:16px 20px;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;font-family:var(--mono);font-size:16px;color:var(--fg);overflow-wrap:anywhere}
+.ar-code{margin:18px 0 6px;padding:14px 18px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-family:var(--mono);font-size:15px;overflow-x:auto}
+.ar-code code{font-family:inherit}
+.ar-fig{margin:24px 0 8px;overflow-x:auto}
+.ar-fig table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15.5px;line-height:1.45}
+.ar-fig th,.ar-fig td{padding:12px 16px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.ar-fig thead th{border-top:0;background:var(--raised);font-weight:600;color:var(--fg)}
+.ar-fig td{color:var(--muted)}
+.ar-fig td:first-child{color:var(--fg);font-weight:600}
+.ar-fig .n{text-align:right;white-space:nowrap}
+.ar-fig td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.ar-fig table.narrow{width:auto;min-width:min(100%,30rem)}
+.ar-fig figcaption{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.ar-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.ar-list li{position:relative;padding-left:24px}
+.ar-list li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.ar-box{margin-top:56px;padding:28px 30px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--mock-shadow)}
+.ar-box .tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.ar-box h2{margin-top:10px;scroll-margin-top:88px}
+.ar-box p{color:var(--muted);font-size:16.5px}
+.ar-box .btn{margin-top:22px}
+.ar-faq{margin-top:56px}
+.ar-faq h2{margin-bottom:18px}
+@media (max-width:980px){
+  .ar-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  .ar-toc{position:static;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px}
+  .ar-toc summary{pointer-events:auto;cursor:pointer;padding-bottom:0;display:flex;justify-content:space-between;align-items:center}
+  .ar-toc summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--fg2);border-bottom:2px solid var(--fg2);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+  .ar-toc[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  .ar-toc[open] ol{margin-top:12px}
+}
+@media (max-width:640px){
+  .ar-hero{padding-block:24px 52px}
+  .ar-main{padding-block:36px 64px}
+  .ar-body{font-size:17px}
+  .ar-box{padding:22px 20px}
+  .ar-fig table{font-size:14.5px}
+  .ar-fig th,.ar-fig td{padding:10px 9px}
+  .ar-formula{font-size:15px;padding:14px 16px}
+}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Stock minimum de pièces de rechange : le dimensionner par la criticité", "description": "Calculer le stock minimum d'une pièce de rechange avec ses montages, le MTBF, le délai fournisseur et la criticité : méthode en 4 étapes et formule Excel.", "inLanguage": "fr", "mainEntityOfPage": "https://summit-reliability.fr/articles/stock-minimum-pieces-de-rechange/", "datePublished": "2027-01-01", "image": "https://summit-reliability.fr/og-fr.png", "author": {"@type": "Organization", "name": "Summit RMS", "url": "https://summit-reliability.fr/"}, "publisher": {"@type": "Organization", "name": "Apex Reliability", "url": "https://summit-reliability.fr/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Stock minimum ou stock de sécurité : quelle différence ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour un article consommé régulièrement, le stock minimum est la consommation pendant le délai, plus un stock de sécurité contre les écarts. Pour une pièce qui casse rarement, la consommation moyenne pendant le délai est proche de zéro : presque tout le minimum est une sécurité, et il se calcule directement sur la probabilité des pannes."}}, {"@type": "Question", "name": "Que faire quand la pièce n'a aucun historique de panne ?", "acceptedAnswer": {"@type": "Answer", "text": "Prenez le MTBF estimé dans l'AMDEC maintenance, ou celui du fabricant, et notez que c'est une hypothèse. Dès que des pannes sont rattachées au mode, le MTBF mesuré prend le relais et le minimum se revoit."}}, {"@type": "Question", "name": "Faut-il viser 100 % pour les pièces critiques ?", "acceptedAnswer": {"@type": "Answer", "text": "Non : aucun stock fini ne l'atteint, et chaque point au-delà de 99 % coûte de plus en plus de pièces. Pour les garnitures, passer de 98,8 % à 99,9 % demande une pièce de plus. Au-delà, mieux vaut raccourcir le délai ou réduire le risque de panne par le plan de maintenance."}}]}</script>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-k0SbRQ9Yq7ojhjcNcQBTv.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<header class="bar"><div class="wrap top"><a class="brand" href="../../" aria-label="Summit RMS, Accueil"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="10" stroke="#1F6E7E" stroke-width="2"/><path pathLength="1" d="M8 50 L19 39 L26 44 L38 18 L46 31 L56 50" stroke="#FCC200" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="18" r="4" fill="#F3F7F8"/></svg><b>Summit</b><span>RMS</span></a>
+<nav class="nav"><span class="links"><a href="../../#concept">Concept</a><span class="mm"><button type="button" class="mm-b" data-menu data-hover aria-expanded="false" aria-controls="mm-d">Fonctionnalités<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mm-p" id="mm-d" hidden><p class="mm-h">Les 5 modules</p><ul class="mm-list"><li><a href="../../modules/revue-des-ordres-de-travail/"><span class="n">01</span><span class="t"><b>Revue des ordres de travail</b><small>Chaque panne rattachée au bon mode de défaillance</small></span></a></li><li><a href="../../modules/amdec-dynamique/"><span class="n">02</span><span class="t"><b>AMDEC dynamique</b><small>Le MTBF réel de chaque mode face à sa cotation</small></span></a></li><li><a href="../../modules/plan-de-maintenance-et-stocks/"><span class="n">03</span><span class="t"><b>Actions depuis l'AMDEC</b><small>Plan et stocks ajustés, efficacité mesurée</small></span></a></li><li><a href="../../modules/indicateurs-mtbf-mttr/"><span class="n">04</span><span class="t"><b>Indicateurs de fiabilité</b><small>MTBF et MTTR de chaque équipement</small></span></a></li><li><a href="../../modules/priorisation-des-equipements/"><span class="n">05</span><span class="t"><b>Vue de priorisation</b><small>Vos équipements classés par le risque</small></span></a></li></ul><a class="mm-all" href="../../#fonctionnalites">Vue d'ensemble des fonctionnalités →</a></div></span><a href="../../#offre">Offre</a></span><a class="btn btn-gold" href="#contact"><span class="l">Demander une démo</span><span class="s">Démo</span></a><a class="lang" href="../../en/articles/minimum-spare-parts-stock/" hreflang="en" lang="en" title="English version">EN</a><span class="mnav"><button type="button" class="mnav-b" data-menu aria-expanded="false" aria-controls="mm-m" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="l" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="x" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></svg></button><div class="mnav-p" id="mm-m" hidden><div class="wrap"><ul class="mnav-l"><li><a href="../../#concept">Concept</a></li><li><a href="../../#offre">Offre</a></li></ul><p class="mm-h">Les 5 modules</p><ul class="mm-list"><li><a href="../../modules/revue-des-ordres-de-travail/"><span class="n">01</span><span class="t"><b>Revue des ordres de travail</b><small>Chaque panne rattachée au bon mode de défaillance</small></span></a></li><li><a href="../../modules/amdec-dynamique/"><span class="n">02</span><span class="t"><b>AMDEC dynamique</b><small>Le MTBF réel de chaque mode face à sa cotation</small></span></a></li><li><a href="../../modules/plan-de-maintenance-et-stocks/"><span class="n">03</span><span class="t"><b>Actions depuis l'AMDEC</b><small>Plan et stocks ajustés, efficacité mesurée</small></span></a></li><li><a href="../../modules/indicateurs-mtbf-mttr/"><span class="n">04</span><span class="t"><b>Indicateurs de fiabilité</b><small>MTBF et MTTR de chaque équipement</small></span></a></li><li><a href="../../modules/priorisation-des-equipements/"><span class="n">05</span><span class="t"><b>Vue de priorisation</b><small>Vos équipements classés par le risque</small></span></a></li></ul><a class="mm-all" href="../../#fonctionnalites">Vue d'ensemble des fonctionnalités →</a></div></div></span></nav></div></header>
+<div class="hero mp">
+<div class="wrap"><div class="ar-hero">
+<nav class="mp-crumb rv" aria-label="Fil d&#x27;Ariane"><a href="../../">Accueil</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Article</span></nav>
+<div class="eyebrow rv" style="--d:120ms">Article · Pièces de rechange</div>
+<h1 class="rv" style="--d:220ms">Stock minimum de pièces de rechange&nbsp;: le dimensionner par la criticité</h1>
+<p class="lead rv" style="--d:420ms">Un stock minimum fixé sur la consommation passée protège mal les pièces critiques&nbsp;: elles cassent rarement, mais arrêtent tout quand elles manquent. La méthode ci-dessous part des modes de défaillance que la pièce couvre, de son délai de réapprovisionnement et de leur criticité. Elle tient en quatre étapes et un tableur.</p>
+<p class="ar-meta rv" style="--d:520ms">janvier 2027 · 6 min de lecture</p>
+</div></div></div>
+<main>
+<section class="ar-main"><div class="wrap ar-grid">
+<details class="ar-toc"><summary>Sommaire</summary><nav aria-label="Sommaire de l&#x27;article"><ol><li><a href="#consommation">Pourquoi la consommation passée ne suffit pas</a></li><li><a href="#etape-1">Étape 1&nbsp;: partir des modes de défaillance que la pièce couvre</a></li><li><a href="#etape-2">Étape 2&nbsp;: estimer le taux de consommation</a></li><li><a href="#etape-3">Étape 3&nbsp;: calculer la probabilité d'avoir la pièce</a></li><li><a href="#etape-4">Étape 4&nbsp;: choisir le taux de service selon la criticité</a></li><li><a href="#jugement">Les cas qui demandent un jugement</a></li><li><a href="#summit-rms">Avec Summit RMS</a></li><li><a href="#faq">Questions fréquentes</a></li></ol></nav></details>
+<article class="ar-body">
+<h2 id="consommation">Pourquoi la consommation passée ne suffit pas</h2><p>La règle la plus courante fixe le stock minimum à la consommation pendant le délai de réapprovisionnement, parfois avec une marge. Elle fonctionne pour les consommables qui sortent chaque semaine. Pour une pièce qui casse trois ou quatre fois par an, elle donne presque toujours 1.</p><p>Prenons quatre pompes qui partagent la même garniture mécanique. Chaque garniture tient en moyenne un an, et le fournisseur livre en six semaines. La consommation moyenne pendant le délai est de 0,46 pièce&nbsp;: la règle donne un minimum de 1. Avec une seule garniture en stock, plus d'une panne sur trois ne trouve pas sa pièce au magasin, et la pompe attend la livraison.</p><p>La bonne question n'est donc pas combien on en consomme en moyenne, mais quelle est la probabilité qu'une pièce manque quand l'équipement tombe en panne. Et le risque acceptable n'est pas le même pour une pompe doublée que pour celle qui arrête la ligne.</p><h2 id="etape-1">Étape 1&nbsp;: partir des modes de défaillance que la pièce couvre</h2><p>Une référence n'a pas de criticité propre&nbsp;: ce sont les modes de défaillance qu'elle répare qui en ont une. Pour chaque référence, listez les équipements où elle est montée, la quantité montée sur chacun et le mode de défaillance qui la consomme&nbsp;: fuite de garniture, usure de roulement, rupture de courroie.</p><p>La criticité de ces modes vient de votre <a href="../../modules/amdec-dynamique/">AMDEC maintenance</a>&nbsp;: gravité de l'arrêt, fréquence, détection. Si la même pièce sert des équipements de criticités différentes, retenez la plus haute, sauf si une partie du stock peut être réservée aux équipements critiques.</p><h2 id="etape-2">Étape 2&nbsp;: estimer le taux de consommation</h2><p>Chaque pièce montée casse en moyenne une fois par MTBF du mode qui la consomme. Le taux de consommation de la référence additionne tous ses montages&nbsp;:</p><p class="ar-formula">λ = Σ quantité montée ÷ MTBF du mode</p><p>Le MTBF se mesure sur l'historique des pannes rattachées au mode, d'où l'intérêt de <a href="../../modules/revue-des-ordres-de-travail/">relier chaque ordre de travail à un mode de défaillance</a>. Sans historique, prenez le MTBF estimé dans l'AMDEC&nbsp;: c'est une hypothèse d'ingénieur, à confronter aux pannes dès qu'elles arrivent.</p><p>Pour les quatre garnitures&nbsp;: λ = 4 ÷ 365 jours, soit 0,011 par jour, ou 4 pannes par an.</p><h2 id="etape-3">Étape 3&nbsp;: calculer la probabilité d'avoir la pièce</h2><p>Tant qu'une pièce commandée n'est pas livrée, seul le stock couvre les pannes. Le nombre de pannes pendant le délai de réapprovisionnement suit une loi de Poisson, de moyenne&nbsp;:</p><p class="ar-formula">μ = λ × délai de réapprovisionnement</p><p>Avec un stock de S pièces et une commande passée à chaque sortie, une panne trouve sa pièce tant que moins de S pièces sont en commande. La part des pannes servies sur étagère, le taux de service, est donc la probabilité d'avoir au plus S − 1 pannes pendant le délai. Dans un tableur&nbsp;:</p><pre class="ar-code"><code>=LOI.POISSON.N(S-1; μ; VRAI)</code></pre><p>Pour les garnitures, μ = 0,011 × 42 jours = 0,46. Le taux de service monte vite avec les premières pièces, puis de moins en moins&nbsp;:</p><figure class="ar-fig"><table class="narrow"><thead><tr><th scope="col">Stock minimum</th><th scope="col" class="n">Pannes servies sur étagère</th></tr></thead><tbody><tr><td>1</td><td class="n">63,1&nbsp;%</td></tr><tr><td>2</td><td class="n">92,2&nbsp;%</td></tr><tr><td>3</td><td class="n">98,8&nbsp;%</td></tr><tr><td>4</td><td class="n">99,9&nbsp;%</td></tr></tbody></table><figcaption>Quatre garnitures montées, MTBF de 365 jours, délai de 42 jours.</figcaption></figure><h2 id="etape-4">Étape 4&nbsp;: choisir le taux de service selon la criticité</h2><p>C'est ici que la criticité décide. Fixez un taux de service cible par classe de criticité, avec le magasin et la production, puis retenez le plus petit stock qui l'atteint. Par exemple&nbsp;:</p><figure class="ar-fig"><table><thead><tr><th scope="col">Criticité</th><th scope="col">Conséquence d'une rupture</th><th scope="col" class="n">Taux cible</th><th scope="col" class="n">Stock</th></tr></thead><tbody><tr><td>A</td><td>Arrêt de la ligne ou risque pour la sécurité</td><td class="n">99&nbsp;%</td><td class="n">4</td></tr><tr><td>B</td><td>Perte de capacité, secours possible</td><td class="n">95&nbsp;%</td><td class="n">3</td></tr><tr><td>C</td><td>Pas d'effet sur la production</td><td class="n">90&nbsp;%</td><td class="n">2</td></tr></tbody></table><figcaption>Stock&nbsp;: pour les quatre garnitures de l'exemple. Seuils donnés à titre d'exemple&nbsp;: chaque site les règle selon le coût d'un arrêt et celui de la pièce immobilisée.</figcaption></figure><p>Ajoutez enfin la consommation planifiée. Si une gamme préventive utilise la même pièce, le stock doit aussi couvrir ce qu'elle sortira pendant le délai, arrondi à l'unité supérieure&nbsp;: deux garnitures remplacées par trimestre et 42 jours de délai, c'est une pièce de plus.</p><p>Avec la règle de la consommation, le stock était de 1. Par la criticité, il va de 2 à 4 selon ce que la pompe arrête&nbsp;: le calcul ne remplace pas la décision, il lui donne un chiffre.</p><h2 id="jugement">Les cas qui demandent un jugement</h2><ul class="ar-list"><li><strong>Une pièce chère au délai long.</strong> Comparez le coût d'un arrêt pendant le délai à celui de la pièce immobilisée. Une broche d'échange à plusieurs dizaines de milliers d'euros se décide au cas par cas, pas avec un taux.</li><li><strong>Aucun historique.</strong> Partez du MTBF de l'AMDEC et revoyez le minimum dès que les premières pannes sont rattachées au mode.</li><li><strong>Un délai qui change.</strong> Le stock suit le délai&nbsp;: un fournisseur qui passe de trois à six semaines double la demande pendant le délai. Recalculez.</li><li><strong>Une pièce réparable.</strong> Le délai à retenir est celui de la réparation, transport compris.</li></ul><aside class="ar-box" aria-labelledby="summit-rms"><span class="tag">Summit RMS</span><h2 id="summit-rms">Avec Summit RMS</h2><p>Summit RMS fait ce travail pour chaque référence. Il additionne les montages de la pièce sur tous les équipements, avec le MTBF de chaque montage ou celui de la référence, et prend le délai de chaque fournisseur. Pour chaque niveau de stock, il affiche la confiance atteinte, surligne le premier qui atteint votre objectif et ajoute le stock préventif des gammes liées.</p><p>Le lien avec l'AMDEC est direct&nbsp;: le MTBF retenu pour un mode de défaillance alimente les pièces qui le réparent. Vous réglez l'objectif avec le magasin, la décision et sa raison restent les vôtres, puis elle repart vers votre GMAO. Chaque donnée se saisit à la main si votre GMAO ne la fournit pas.</p><p>Son indice de confiance suit une hypothèse plus prudente que le calcul simple ci-dessus&nbsp;: il peut recommander une pièce de plus.</p><a class="btn btn-action" href="../../modules/plan-de-maintenance-et-stocks/">Découvrir les actions depuis l'AMDEC →</a></aside>
+<div class="ar-faq mp-faq"><h2 id="faq">Questions fréquentes</h2><details><summary>Stock minimum ou stock de sécurité&nbsp;: quelle différence&nbsp;?</summary><p>Pour un article consommé régulièrement, le stock minimum est la consommation pendant le délai, plus un stock de sécurité contre les écarts. Pour une pièce qui casse rarement, la consommation moyenne pendant le délai est proche de zéro&nbsp;: presque tout le minimum est une sécurité, et il se calcule directement sur la probabilité des pannes.</p></details><details><summary>Que faire quand la pièce n'a aucun historique de panne&nbsp;?</summary><p>Prenez le MTBF estimé dans l'AMDEC maintenance, ou celui du fabricant, et notez que c'est une hypothèse. Dès que des pannes sont rattachées au mode, le MTBF mesuré prend le relais et le minimum se revoit.</p></details><details><summary>Faut-il viser 100&nbsp;% pour les pièces critiques&nbsp;?</summary><p>Non&nbsp;: aucun stock fini ne l'atteint, et chaque point au-delà de 99&nbsp;% coûte de plus en plus de pièces. Pour les garnitures, passer de 98,8&nbsp;% à 99,9&nbsp;% demande une pièce de plus. Au-delà, mieux vaut raccourcir le délai ou réduire le risque de panne par le plan de maintenance.</p></details></div>
+</article>
+</div></section>
+<section class="contact" id="contact" style="padding-block:0"><div class="wrap">
+<div><div class="eyebrow">Contact</div><h2>Dimensionnez vos stocks sur vos propres modes de défaillance</h2><p>En 30 minutes, nous vous montrons le chemin de l'AMDEC au stock minimum sur un parc fictif de 112 équipements, puis nous regardons ce que donnerait un pilote sur vos données.</p></div>
+<div class="mail"><span>Écrivez-nous</span><a class="addr" href="mailto:info@summit-reliability.fr">info@summit-reliability.fr</a>
+<div class="row"><button class="btn btn-gold copy" type="button" data-email="info@summit-reliability.fr" data-done="Adresse copiée">Copier l'adresse</button></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Summit RMS est édité par Apex Reliability SRL, Rue Joseph Wauters 11Cb2, Marchin, Belgique · N° d'entreprise&nbsp;: BE 1034.883.201</span><span>© 2026 Apex Reliability · Pas de cookies. Mesure d'audience anonyme avec Plausible, hébergé dans l'UE</span></div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+  var e=b.getAttribute('data-email'),label=b.textContent;
+  function done(){b.textContent=b.getAttribute('data-done');setTimeout(function(){b.textContent=label},2000)}
+  function sel(){var a=b.closest('.mail').querySelector('.addr');var r=document.createRange();r.selectNodeContents(a);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+  try{navigator.clipboard.writeText(e).then(done,sel)}catch(x){sel()}
+})});
+
+(function(){
+  var open=null,hoverable=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function panel(b){return document.getElementById(b.getAttribute('aria-controls'))}
+  function set(b,on){b.setAttribute('aria-expanded',on?'true':'false');panel(b).hidden=!on;if(on){if(open&&open!==b)set(open,false);open=b}else if(open===b)open=null}
+  [].slice.call(document.querySelectorAll('[data-menu]')).forEach(function(b){
+    var w=b.parentNode,t=0,byHover=false;
+    b.addEventListener('click',function(e){e.stopPropagation();var on=b.getAttribute('aria-expanded')==='true';if(on&&byHover){byHover=false;return}byHover=false;set(b,!on)});
+    if(hoverable&&b.hasAttribute('data-hover')){
+      w.addEventListener('mouseenter',function(){clearTimeout(t);if(b.getAttribute('aria-expanded')!=='true'){byHover=true;set(b,true)}});
+      w.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){byHover=false;set(b,false)},200)});
+    }
+    panel(b).addEventListener('click',function(e){if(e.target.closest('a'))set(b,false)});
+  });
+  document.addEventListener('click',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('focusin',function(e){if(open&&!open.parentNode.contains(e.target))set(open,false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){var b=open;set(b,false);b.focus()}});
+})();
+
+(function(){
+  var wide=matchMedia('(min-width: 981px)');
+  [].forEach.call(document.querySelectorAll('.ar-toc'),function(toc){
+    if(wide.matches)toc.open=true;
+    var links=[].slice.call(toc.querySelectorAll('a')),heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+    function on(){if(!toc.offsetParent)return;var y=innerHeight*.3,k=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top<y)k=i});
+      links.forEach(function(a,i){a.setAttribute('aria-current',i===k?'true':'false')})}
+    addEventListener('scroll',on,{passive:true});on();
+    links.forEach(function(a){a.addEventListener('click',function(){if(!wide.matches)toc.open=false})});
+  });
+})();
+</script>
+</body>
+</html>

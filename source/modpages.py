@@ -125,6 +125,8 @@ MP_CSS = r"""
 .src.imp{background:var(--raised);color:var(--fg2)}
 .src.inp{border:1px dashed var(--line);color:var(--muted)}
 .src.calc{background:var(--action);color:var(--on-action)}
+.mp-read a{color:var(--fg2);font-weight:600;text-underline-offset:3px}
+.mp-read a:hover{color:var(--fg)}
 .mp-note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;border-left:3px solid var(--gold);background:var(--raised);border-radius:0 10px 10px 0;padding:14px 16px;font-size:15px;line-height:1.5}
 .mp-note svg{flex:none;width:20px;height:20px;color:var(--fg2);margin-top:1px}
 
@@ -233,6 +235,8 @@ def markup(key, lang, preview=False, p=''):
             f'<div class="node cur" aria-current="page"><span class="where">{t(U["this"])} · {R["num"]:02d}</span><b>{t(R["name"][lang])}</b><p>{t(L["flow_self"])}</p></div>' +
             ARR + node(fk_out, f_out, U['to_']))
     faq = ''.join(f'<details><summary>{t(q)}</summary><p>{t(a)}</p></details>' for q, a in L['faq'])
+    art = lambda slug: '#' if preview else lk['root'] + ('articles/' if lang == 'fr' else 'en/articles/') + slug + '/'
+    reads = ''.join(f'<p class="mp-read"><a href="{art(slug)}">{t(label)} →</a></p>' for label, slug in L.get('read', []))
 
     return f'''<header class="bar"><div class="wrap top"><a class="brand" href="{home}"{hm} aria-label="Summit RMS, {E(U["home"])}">{MARK_H}<b>Summit</b><span>RMS</span></a>
 <nav class="nav"><span class="links">{nav}</span><a class="btn btn-gold" href="#{i("contact")}"><span class="l">{t(H["nav_cta"])}</span><span class="s">{t(H["nav_cta_short"])}</span></a>{sw}{mob}</nav></div></header>
@@ -269,7 +273,7 @@ def markup(key, lang, preview=False, p=''):
 <div class="sec-head"><div class="eyebrow">{t(U["loop"])}</div><h2>{t(U["loop_h2"])}</h2><p>{t(U["loop_p"])}</p></div>
 <div class="mp-flow">{flow}</div></div></section>
 <section id="{i("faq")}"><div class="wrap mp-split focus">
-<div class="sec-head"><div class="eyebrow">{t(U["faq"])}</div><h2>{t(U["faq_h2"])}</h2></div>
+<div class="sec-head"><div class="eyebrow">{t(U["faq"])}</div><h2>{t(U["faq_h2"])}</h2>{reads}</div>
 <div class="mp-faq">{faq}</div></div></section>
 <section class="contact" id="{i("contact")}" style="padding-block:0"><div class="wrap focus">
 <div><div class="eyebrow">{t(H["k_eyebrow"])}</div><h2>{t(L["cta_h2"])}</h2><p>{t(L["cta_p"])}</p></div>
